@@ -53,7 +53,10 @@ export default class extends Controller {
 
   sync() {
     if (!this.changed) return
-    this.inputTarget.value = this.quill.getText().trim() ? this.quill.getSemanticHTML().replaceAll("&nbsp;", " ") : ""
+    const hasContent = this.quill.getContents().ops.some(({ insert }) =>
+      typeof insert === "string" ? insert.trim() : insert?.image
+    )
+    this.inputTarget.value = hasContent ? this.quill.getSemanticHTML().replaceAll("&nbsp;", " ") : ""
     this.formatTarget.value = "html"
   }
 

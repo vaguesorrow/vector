@@ -8,7 +8,7 @@
     <p class="admin-preview__meta"><%= @record.user&.display_name %></p>
   </header>
   <% if @record.body_format == "html" %>
-    <div class="admin-preview__body article-text"><%= @record.body_for_display.html_safe %></div>
+    <div class="admin-preview__body article-text"><%= sanitize @record.body_for_display, tags: Article::HTML_TAGS, attributes: Article::HTML_ATTRIBUTES %></div>
   <% else %>
     <div class="admin-preview__body article-text" data-controller="article-preview" data-article-preview-format-value="markdown">
       <textarea data-article-preview-target="source" hidden><%= @record.body %></textarea>

@@ -42,7 +42,7 @@ module Admin
 
     def preview
       @record = params[:id].present? ? resource_model.find(params[:id]) : resource_model.new
-      @record.assign_attributes(record_params) unless request.get?
+      @record.assign_attributes(record_params) if request.post? || request.patch?
       render "admin/#{controller_name}/preview"
     end
 

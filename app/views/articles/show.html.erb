@@ -9,7 +9,7 @@
       <%= image_tag cover, alt: "", referrerpolicy: "no-referrer", class: "article-page__cover" %>
     <% end %>
     <% if @article.body_format == "html" %>
-      <div class="article-page__body article-text" data-controller="article-typography"><%= @article.body_for_display.html_safe %></div>
+      <div class="article-page__body article-text" data-controller="article-typography"><%= sanitize @article.body_for_display, tags: Article::HTML_TAGS, attributes: Article::HTML_ATTRIBUTES %></div>
     <% else %>
       <div class="article-page__body article-text" data-controller="article-typography">
         <textarea data-article-typography-target="source" hidden><%= @article.body %></textarea>

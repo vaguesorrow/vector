@@ -1,6 +1,9 @@
 class Article < ApplicationRecord
   include CatalogTopics
 
+  HTML_TAGS = %w[p br h1 h2 h3 h4 h5 h6 strong b em i u s blockquote pre code ol ul li a span sub sup img figure figcaption].freeze
+  HTML_ATTRIBUTES = %w[href title class style id src alt width height].freeze
+
   acts_as_taggable_on :tags
 
   belongs_to :user
@@ -22,8 +25,7 @@ class Article < ApplicationRecord
     return body unless body_format == "html"
 
     sanitized = Rails::HTML5::SafeListSanitizer.new.sanitize(body.to_s,
-      tags: %w[p br h1 h2 h3 h4 h5 h6 strong b em i u s blockquote pre code ol ul li a span sub sup img figure figcaption],
-      attributes: %w[href title class style id src alt width height])
+      tags: HTML_TAGS, attributes: HTML_ATTRIBUTES)
     fragment = Nokogiri::HTML5.fragment(sanitized)
     clean_legacy_typography(fragment)
     fragment.to_html
