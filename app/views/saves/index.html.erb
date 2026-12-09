@@ -1,0 +1,21 @@
+<main>
+  <nav aria-label="вернуться из сохранённого">
+    <%= render "shared/back_link", label: "к профилю", url: profile_path %>
+    <%= link_to "посты", posts_path %>
+  </nav>
+  <h1>сохранённое</h1>
+  <% if @saves.empty? %><p>здесь появятся сохранённые материалы.</p><% end %>
+  <% @saves.each do |save| %>
+    <% material = save.saveable %>
+    <% next unless material %>
+    <article id="<%= dom_id(save) %>">
+      <% if material.is_a?(Post) %>
+        <h2><%= link_to truncate(material.body, length: 120), post_path(material) %></h2>
+      <% else %>
+        <h2><%= link_to material.title, article_path(material) %></h2>
+        <% if material.excerpt.present? %><p><%= material.excerpt %></p><% end %>
+      <% end %>
+      <%= button_to "убрать из сохранённого", save_path(save), method: :delete %>
+    </article>
+  <% end %>
+</main>

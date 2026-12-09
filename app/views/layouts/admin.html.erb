@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
   <head>
-    <title>Администрирование — Вектор</title>
+    <title>администрирование — Вектор</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -10,28 +10,33 @@
   </head>
   <body class="admin">
     <header class="admin-header">
-      <%= link_to admin_root_path, class: "admin-header__brand", aria: { label: "Вектор — управление контентом" } do %>
-        <%= image_tag "logo.svg", alt: "Вектор" %>
+      <%= link_to(current_user.admin? ? admin_root_path : admin_tags_path, class: "admin-header__brand", aria: { label: "Вектор — управление контентом" }) do %>
+        <%= image_tag "vector-mark.svg", alt: "Вектор" %>
       <% end %>
-      <span class="admin-header__title">панель администратора</span>
+      <span class="admin-header__title">администрирование</span>
       <div class="admin-header__account">
         <span><%= current_user.display_name %></span>
-        <%= link_to root_path, class: "admin-header__site" do %>
-          на сайт <%= image_tag "black_arrow.svg", alt: "" %>
-        <% end %>
-        <%= button_to "Выйти", destroy_user_session_path, method: :delete, class: "admin-button admin-button--secondary" %>
+        <div class="admin-header__actions">
+          <%= render "shared/back_link", label: "на сайт", url: root_path, class_name: "admin-header__site" %>
+          <%= button_to "выйти", destroy_user_session_path, method: :delete, class: "admin-button admin-button--secondary" %>
+        </div>
       </div>
     </header>
-    <nav class="admin-nav" aria-label="Разделы администрирования">
-      <%= link_to "Статьи", admin_articles_path, aria: { current: controller_name == "articles" ? "page" : nil } %>
-      <%= link_to "Категории", admin_categories_path, aria: { current: controller_name == "categories" ? "page" : nil } %>
-      <%= link_to "Тесты", admin_quizzes_path, aria: { current: controller_name == "quizzes" ? "page" : nil } %>
-      <%= link_to "Подписчики", admin_subscribers_path, aria: { current: controller_name == "subscribers" ? "page" : nil } %>
-    </nav>
-    <main class="admin-main" id="admin-content">
-      <% if notice.present? %><p class="notice" role="status"><%= notice %></p><% end %>
-      <% if alert.present? %><p class="alert" role="alert"><%= alert %></p><% end %>
-      <%= yield %>
-    </main>
+    <div class="admin-shell">
+      <nav class="admin-nav" aria-label="разделы администрирования">
+        <% if current_user.admin? %>
+          <%= link_to "обзор", admin_root_path, aria: { current: ("page" if controller_name == "dashboard") } %>
+        <% end %>
+        <% admin_sections.each do |label, path, section, _| %>
+          <% next unless current_user.admin? || section == "tags" %>
+          <%= link_to label, path, aria: { current: ("page" if controller_name == section) } %>
+        <% end %>
+      </nav>
+      <main class="admin-main" id="admin-content">
+        <% if notice.present? %><p class="notice" role="status"><%= notice %></p><% end %>
+        <% if alert.present? %><p class="alert" role="alert"><%= alert %></p><% end %>
+        <%= yield %>
+      </main>
+    </div>
   </body>
 </html>

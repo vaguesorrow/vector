@@ -1,12 +1,4 @@
 @font-face {
-  font-family: "fyl";
-  src: url("fyl.otf") format("opentype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Arial Narrow";
   src: url("arialnarrow.ttf") format("truetype");
   font-weight: 400;

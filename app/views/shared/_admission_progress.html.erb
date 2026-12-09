@@ -1,0 +1,7 @@
+<% done = steps.count { |step| completed_admission_step?(step, completed_item_ids) } %>
+<% item_count = steps.sum { |step| step.admission_checklist_items.size } %>
+<div class="admission-progress">
+  <p>завершено этапов: <%= done %> из <%= steps.size %></p>
+  <progress value="<%= done %>" max="<%= [steps.size, 1].max %>" aria-label="завершённые этапы"></progress>
+  <% if item_count.positive? %><p class="admission-progress__items">отмечено пунктов: <%= completed_item_ids.size %> из <%= item_count %></p><% end %>
+</div>

@@ -18,7 +18,7 @@ class AdminSubscribersTest < ActionDispatch::IntegrationTest
     sign_in_admin
     get admin_subscribers_path
     assert_response :success
-    assert_select ".admin-empty", text: /Пока нет подписчиков/
+    assert_select ".admin-empty", text: /пока нет подписчиков/
 
     NewsletterSubscriber.create!(email: "active@example.test", personal_data_consent_at: Time.current, marketing_consent_at: Time.current)
     NewsletterSubscriber.create!(email: "no-consent@example.test", personal_data_consent_at: Time.current)
@@ -45,12 +45,12 @@ class AdminSubscribersTest < ActionDispatch::IntegrationTest
     get admin_subscribers_path
     assert_select "tbody tr", count: 30
     assert_select "tbody tr:first-child", text: /subscriber30@example.test/
-    assert_select "a[href=?]", admin_subscribers_path(page: 2), text: "Далее →"
+    assert_select "a[href=?]", admin_subscribers_path(page: 2), text: "далее →"
 
     get admin_subscribers_path(page: 2)
     assert_select "tbody tr", count: 1
     assert_select "tbody tr", text: /subscriber0@example.test/
-    assert_select "a", text: "Далее →", count: 0
+    assert_select "a", text: "далее →", count: 0
   end
 
   private

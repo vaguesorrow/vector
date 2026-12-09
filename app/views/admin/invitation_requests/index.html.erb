@@ -1,0 +1,35 @@
+<div class="admin-page-heading"><h1>запросы приглашений</h1></div>
+<% if @invitation_requests.empty? %>
+  <p>заявок пока нет.</p>
+<% else %>
+  <div class="admin-table">
+    <table>
+      <thead><tr><th>электронная почта</th><th>дата заявки</th><th>приглашение</th><th>действие</th></tr></thead>
+      <tbody>
+        <% @invitation_requests.each do |request| %>
+          <tr>
+            <td><%= request.email %></td>
+            <td><%= l request.created_at %></td>
+            <td>
+              <% if request.accepted_at? %>
+                использовано <%= l request.accepted_at %>
+              <% elsif request.sent_at? && request.expires_at > Time.current %>
+                действует до <%= l request.expires_at %>
+              <% elsif request.sent_at? %>
+                срок действия истёк
+              <% else %>
+                ожидает отправки
+              <% end %>
+            </td>
+            <td>
+              <% unless request.accepted_at? %>
+                <%= button_to(request.sent_at? ? "отправить заново" : "отправить приглашение",
+                  deliver_admin_invitation_request_path(request), class: "admin-button") %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

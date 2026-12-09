@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import Quill, { marked } from "article_editor"
+import Quill, { articleFormats, marked } from "article_editor"
 
 export default class extends Controller {
   static targets = ["input", "format", "controls", "toolbar", "editor"]
@@ -14,7 +14,7 @@ export default class extends Controller {
           handlers: {
             link(value) {
               if (!value) return this.quill.format("link", false)
-              const url = window.prompt("Адрес ссылки (https://…)")
+              const url = window.prompt("адрес ссылки (https://…)")
               if (url && /^(https?:\/\/|mailto:)/i.test(url.trim())) {
                 this.quill.format("link", url.trim())
               }
@@ -23,8 +23,8 @@ export default class extends Controller {
         },
         history: { userOnly: true }
       },
-      formats: ["header", "font", "size", "bold", "italic", "underline", "strike", "list", "align", "blockquote", "link", "indent", "script"],
-      placeholder: "Начни писать статью…"
+      formats: articleFormats,
+      placeholder: "начни писать статью…"
     })
 
     const html = this.originalFormat === "html" ? this.originalBody : marked.parse(this.originalBody, { async: false })

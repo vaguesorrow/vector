@@ -5,7 +5,7 @@ class AdminTest < ActionDispatch::IntegrationTest
 
   setup do
     @admin = User.create!(email: "admin@example.test", password: "password123", display_name: "Admin", role: "admin")
-    @category = Category.create!(name: "Documents", slug: "documents")
+    @topic = ActsAsTaggableOn::Tag.create!(name: "Documents")
   end
 
   test "admin pages and mutations require admin role" do
@@ -16,12 +16,18 @@ class AdminTest < ActionDispatch::IntegrationTest
       sign_in user
       get admin_root_path
       assert_response :forbidden
-      %w[articles categories quizzes].each do |resource|
+      %w[articles quizzes].each do |resource|
         get "/admin/#{resource}"
         assert_response :forbidden
         post "/admin/#{resource}", params: {}
         assert_response :forbidden
         delete "/admin/#{resource}/1"
+        assert_response :forbidden
+      end
+      get admin_tags_path
+      assert_response(role == "editor" ? :success : :forbidden)
+      if role == "reader"
+        post admin_tags_path, params: { tag: { name: "Запрещённая тема" } }
         assert_response :forbidden
       end
       patch admin_quiz_path(1), params: {}
@@ -32,7 +38,7 @@ class AdminTest < ActionDispatch::IntegrationTest
 
   test "admin can open content lists and forms" do
     sign_in @admin
-    %w[articles categories quizzes].each do |resource|
+    %w[articles tags quizzes].each do |resource|
       get "/admin/#{resource}"
       assert_response :success
       get "/admin/#{resource}/new"
@@ -43,25 +49,26 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_select 'input[name*="answer_options_attributes"][name$="[body]"]', minimum: 4
   end
 
-  test "article CRUD and category deletion protection" do
+  test "article CRUD and protection of assigned topics" do
     sign_in @admin
-    post admin_articles_path, params: { article: { title: "Article", body: "Body", category_id: @category.id, user_id: @admin.id } }
+    post admin_articles_path, params: { article: { title: "Article", body: "Body", tag_list: [ @topic.name ], user_id: @admin.id } }
     article = Article.last
     assert_redirected_to edit_admin_article_path(article)
+    assert_equal [ @topic.name ], article.tag_list
     patch admin_article_path(article), params: { article: { title: "Updated" } }
     assert_equal "Updated", article.reload.title
-    delete admin_category_path(@category)
-    assert_redirected_to admin_categories_path
+    delete admin_tag_path(@topic)
+    assert_redirected_to admin_tags_path
     follow_redirect!
     assert_select "[role=alert]"
-    assert Category.exists?(@category.id)
+    assert ActsAsTaggableOn::Tag.exists?(@topic.id)
     delete admin_article_path(article)
     assert_not Article.exists?(article.id)
-    delete admin_category_path(@category)
-    assert_not Category.exists?(@category.id)
-    post admin_categories_path, params: { category: { name: "New", slug: "new" } }
-    assert_redirected_to admin_categories_path
-    assert Category.exists?(slug: "new")
+    delete admin_tag_path(@topic)
+    assert_not ActsAsTaggableOn::Tag.exists?(@topic.id)
+    post admin_tags_path, params: { tag: { name: "New" } }
+    assert_redirected_to admin_tags_path
+    assert ActsAsTaggableOn::Tag.exists?(name: "New")
   end
 
   test "article form offers a visual editor and preserves formatted content" do
@@ -69,19 +76,22 @@ class AdminTest < ActionDispatch::IntegrationTest
     get new_admin_article_path
     assert_response :success
     assert_select "[data-controller='rich-text']"
-    assert_select "select.ql-header option[value='2']", "Заголовок 2"
-    assert_select "select.ql-size option[value='28px']", "28"
+    assert_select "select.ql-header option[selected]", "p"
+    assert_select "select.ql-header option", count: 4
+    assert_select "select.ql-header option[value='2']", "h2"
+    assert_select "select.ql-size, select.ql-font", count: 0
     assert_select "button.ql-bold[type='button']"
 
     post admin_articles_path, params: { article: { title: "Formatted", user_id: @admin.id,
-      category_id: @category.id, body_format: "html",
-      body: '<h2>Заголовок</h2><p><strong>Текст</strong> <span style="font-size: 28px">крупнее</span></p><ul><li>Пункт</li></ul>' } }
+      body_format: "html",
+      body: '<h2>Заголовок</h2><p><strong>Текст</strong> <span style="font-family: fyl; font-size: 28px; color: red">цвет</span></p><ul><li>Пункт</li></ul>' } }
     article = Article.last
     assert_redirected_to edit_admin_article_path(article)
     assert_equal "html", article.body_format
     assert_includes article.body, "<h2>Заголовок</h2>"
     assert_includes article.body, "<strong>Текст</strong>"
-    assert_includes article.body, "font-size:28px"
+    assert_includes article.body, "color:red"
+    assert_no_match(/font-size|font-family/, article.body)
     assert_includes article.body, "<li>Пункт</li>"
 
     get edit_admin_article_path(article)
@@ -92,21 +102,54 @@ class AdminTest < ActionDispatch::IntegrationTest
   test "formatted article bodies remove unsafe HTML and reject empty formatting" do
     sign_in @admin
     post admin_articles_path, params: { article: { title: "Safe", user_id: @admin.id,
-      category_id: @category.id, body_format: "html",
+      body_format: "html",
       body: '<p onclick="alert(1)">Текст <a href="javascript:alert(1)">ссылка</a><img src=x onerror="alert(1)"></p>' } }
     assert_response :redirect
-    assert_equal "<p>Текст <a>ссылка</a></p>", Article.last.body
+    assert_equal '<p>Текст <a>ссылка</a><img src="x"></p>', Article.last.body
 
     assert_no_difference "Article.count" do
       post admin_articles_path, params: { article: { title: "Empty", user_id: @admin.id,
-        category_id: @category.id, body_format: "html", body: "<p><br></p>" } }
+        body_format: "html", body: "<p><br></p>" } }
     end
     assert_response :unprocessable_content
   end
 
+  test "metadata updates preserve an illustrated legacy HTML article byte for byte" do
+    sign_in @admin
+    article = @admin.articles.create!(title: "Иллюстрация", body: "Текст")
+    topic = ActsAsTaggableOn::Tag.create!(name: "Иллюстрации")
+    original = '<p><a href="#раздел">к разделу</a></p><h2 id="раздел" style="font-family: fyl; font-size: 28px; color: red">Раздел</h2>' \
+      '<figure><img src="/icon.svg" alt="Иллюстрация"><figcaption style="font-family: Arial">Подпись</figcaption></figure>'
+    article.update_columns(body: original, body_format: "html")
+
+    get edit_admin_article_path(article)
+    submitted = css_select("textarea[name='article[body]']").sole.text.delete_prefix("\n")
+    assert_no_match(/fyl|font-size/, submitted)
+    assert_includes submitted, "color:red"
+    assert_includes submitted, "font-family:Arial"
+    patch admin_article_path(article), params: { publication_action: "publish", article: {
+      title: "Обновлённый заголовок", body: submitted, body_format: "html",
+      tag_list: [ topic.name ], show_in_miniapp: "1"
+    } }
+    assert_redirected_to edit_admin_article_path(article)
+    assert_equal original, article.reload.body
+    assert_equal [ topic.name ], article.tag_list
+    get article_path(article)
+    assert_select ".article-page__body h2[id='раздел']", "Раздел"
+    assert_select ".article-page__body a[href='#раздел']", "к разделу"
+    assert_select ".article-page__body img[src='/icon.svg'][alt='Иллюстрация']"
+
+    get api_v1_miniapp_article_path(article)
+    assert_equal article_path(article), response.parsed_body.fetch("source_path")
+    body = Nokogiri::HTML5.fragment(response.parsed_body.fetch("body"))
+    assert_equal "раздел", body.at_css("h2")["id"]
+    assert_equal "#раздел", body.at_css("a")["href"]
+    assert_equal "/icon.svg", body.at_css("img")["src"]
+  end
+
   test "editing legacy article metadata preserves its Markdown" do
     sign_in @admin
-    article = Article.create!(title: "Legacy", user: @admin, category: @category, body: "## Заголовок\n\n**Текст**")
+    article = Article.create!(title: "Legacy", user: @admin, body: "## Заголовок\n\n**Текст**")
     patch admin_article_path(article), params: { article: { title: "Updated", body: article.body, body_format: "markdown" } }
     assert_response :redirect
     assert_equal "markdown", article.reload.body_format

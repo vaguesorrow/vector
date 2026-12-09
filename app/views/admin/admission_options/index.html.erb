@@ -1,0 +1,32 @@
+<div class="admin-page-heading">
+  <h1>варианты поступления</h1>
+  <%= link_to "добавить вариант", new_admin_admission_option_path, class: "admin-button" %>
+</div>
+<p>
+  <%= link_to "добавить вуз", new_admin_university_path %> ·
+  <%= link_to "добавить программу", new_admin_program_path %> ·
+  <%= link_to "добавить способ поступления", new_admin_admission_method_path %>
+</p>
+<div class="admin-table">
+  <table>
+    <thead><tr><th>вуз</th><th>программа</th><th>способ</th><th>год</th><th>условия</th><th>статус</th><th>действия</th></tr></thead>
+    <tbody>
+      <% @options.each do |option| %>
+        <tr>
+          <td><%= option.program.university.name %></td>
+          <td><%= option.program.name %></td>
+          <td><%= option.admission_method.name %></td>
+          <td><%= option.admission_year %></td>
+          <td><%= option.conditions %></td>
+          <td><%= option.archived_at? ? "в архиве" : "доступен" %></td>
+          <td class="admin-table__actions">
+            <%= link_to "редактировать", edit_admin_admission_option_path(option) %>
+            <% unless option.archived_at? %>
+              <%= button_to "архивировать", archive_admin_admission_option_path(option), method: :patch, class: "admin-button admin-button--secondary" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,27 @@
+<% content_for :title, "#{@article.title} — Вектор" %>
+<%= render "shared/public_header", header_class: "article-page__header" %>
+<main class="article-page">
+  <%= render "shared/back_link", label: "к статьям", url: articles_path %>
+  <article>
+    <h1><%= @article.title %></h1>
+    <% if @article.excerpt.present? %><p class="article-page__excerpt"><%= @article.excerpt %></p><% end %>
+    <% if (cover = http_source_url(@article.cover_url)) %>
+      <%= image_tag cover, alt: "", referrerpolicy: "no-referrer", class: "article-page__cover" %>
+    <% end %>
+    <% if @article.body_format == "html" %>
+      <div class="article-page__body article-text" data-controller="article-typography"><%= @article.body_for_display.html_safe %></div>
+    <% else %>
+      <div class="article-page__body article-text" data-controller="article-typography">
+        <textarea data-article-typography-target="source" hidden><%= @article.body %></textarea>
+        <div data-article-typography-target="content"><%= simple_format(h(@article.body)) %></div>
+      </div>
+    <% end %>
+  </article>
+  <% if @save %>
+    <%= button_to "убрать из сохранённого", save_path(@save), method: :delete,
+      params: { return_to_article: "1" }, class: "vector-button vector-button--secondary" %>
+  <% else %>
+    <%= button_to "сохранить", saves_path, params: { save: { saveable_type: "Article", saveable_id: @article.id },
+      return_to_article: "1" }, class: "vector-button vector-button--primary" %>
+  <% end %>
+</main>

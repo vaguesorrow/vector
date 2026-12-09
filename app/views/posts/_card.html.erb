@@ -1,0 +1,8 @@
+<article class="home-material-card">
+  <%= link_to post_path(post), class: "home-material-card__link profile-post-card" do %>
+    <div class="home-material-card__copy">
+      <h3><%= truncate(post.body.squish, length: 120, separator: " ") %></h3>
+      <p><time datetime="<%= post.created_at.iso8601 %>"><%= post.created_at.strftime("%d.%m.%Y") %></time></p>
+    </div>
+  <% end %>
+</article>

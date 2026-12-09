@@ -1,0 +1,13 @@
+<% content_for :title, "восстановление пароля — Вектор" %>
+<main>
+  <h1>восстановление пароля</h1>
+  <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |form| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+    <div class="field">
+      <%= form.label :email, "электронная почта" %>
+      <%= form.email_field :email, autofocus: true, autocomplete: "email" %>
+    </div>
+    <%= form.submit "отправить ссылку для сброса пароля" %>
+  <% end %>
+  <p><%= render "shared/back_link", label: "к входу", url: new_session_path(resource_name) %></p>
+</main>

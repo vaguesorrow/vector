@@ -1,0 +1,23 @@
+<% content_for :title, "статьи — Вектор" %>
+<%= render "shared/public_header", header_class: "article-page__header" %>
+<main class="articles-index">
+  <h1>статьи</h1>
+  <% if @topics.any? %>
+    <nav class="article-topics" aria-label="темы статей">
+      <%= render "shared/button", label: "все темы", url: articles_path, variant: @active_topic ? :secondary : :primary,
+        options: { aria: { current: ("page" unless @active_topic) } } %>
+      <% @topics.each do |topic| %>
+        <% selected = @active_topic == topic.name %>
+        <%= render "shared/button", label: topic.name, url: articles_path(tag: topic.name), variant: selected ? :primary : :secondary,
+          options: { aria: { current: ("page" if selected) } } %>
+      <% end %>
+    </nav>
+  <% end %>
+  <% if @articles.any? %>
+    <div class="home-materials__grid">
+      <%= render partial: "articles/card", collection: @articles, as: :article, locals: { heading_tag: :h2 } %>
+    </div>
+  <% else %>
+    <p><%= @active_topic ? "по этой теме пока нет опубликованных статей." : "опубликованных статей пока нет." %></p>
+  <% end %>
+</main>

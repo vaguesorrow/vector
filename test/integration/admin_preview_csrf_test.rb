@@ -14,8 +14,7 @@ class AdminPreviewCsrfTest < ActionDispatch::IntegrationTest
 
   setup do
     @admin = User.create!(email: "csrf-admin@example.test", password: "password123", display_name: "Admin", role: "admin")
-    @category = Category.create!(name: "Category", slug: "csrf-category")
-    @article = Article.create!(title: "Original", body: "Body", user: @admin, category: @category)
+    @article = Article.create!(title: "Original", body: "Body", user: @admin)
     @quiz = Quiz.create!(title: "Original quiz")
     sign_in @admin
   end

@@ -1,12 +1,12 @@
 class SubscribersController < ApplicationController
   def create
     if params[:consent] != "1"
-      redirect_to root_path, alert: "Нужно согласие на обработку данных.", status: :see_other
+      redirect_to root_path, alert: "нужно согласие на обработку данных.", status: :see_other
       return
     end
 
     if params[:marketing_consent] != "1"
-      redirect_to root_path, alert: "Нужно согласие на получение рассылки.", status: :see_other
+      redirect_to root_path, alert: "нужно согласие на получение рассылки.", status: :see_other
       return
     end
 
@@ -17,7 +17,7 @@ class SubscribersController < ApplicationController
     if existing
       already_subscribed
     else
-      redirect_to root_path, notice: "Спасибо! Вы подписались.", status: :see_other
+      redirect_to root_path, notice: "спасибо! Вы подписались.", status: :see_other
     end
   rescue ActiveRecord::RecordInvalid
     subscription_failed
@@ -28,10 +28,10 @@ class SubscribersController < ApplicationController
   private
 
   def already_subscribed
-    redirect_to root_path, notice: "Вы уже подписались на уведомления", status: :see_other
+    redirect_to root_path, notice: "вы уже подписались на уведомления", status: :see_other
   end
 
   def subscription_failed
-    redirect_to root_path, alert: "Не удалось подписаться. Проверьте адрес.", status: :see_other
+    redirect_to root_path, alert: "не удалось подписаться. Проверьте адрес.", status: :see_other
   end
 end

@@ -1,0 +1,17 @@
+<div class="admin-page-heading"><h1>жалобы</h1></div>
+<div class="admin-table">
+  <table>
+    <thead><tr><th>пост</th><th>автор поста</th><th>автор жалобы</th><th>причина</th><th>статус</th></tr></thead>
+    <tbody>
+      <% @reports.each do |report| %>
+        <tr>
+          <td><%= link_to truncate(report.post.body, length: 100), admin_post_report_path(report) %></td>
+          <td><%= report.post.user.email %></td>
+          <td><%= report.reporter.email %></td>
+          <td><%= report.reason %></td>
+          <td><%= report.open? ? "открыта" : "закрыта" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

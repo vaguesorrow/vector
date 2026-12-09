@@ -1,0 +1,24 @@
+<div class="admin-page-heading">
+  <h1>темы</h1>
+  <%= link_to "добавить тему", new_admin_tag_path, class: "admin-button" %>
+</div>
+<div class="admin-table" role="region" aria-label="темы" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">название</th><th scope="col">действия</th></tr></thead>
+    <tbody>
+      <% @tags.each do |tag| %>
+        <tr>
+          <td><%= tag.name %></td>
+          <td>
+            <div class="admin-table__actions">
+              <%= link_to "редактировать", edit_admin_tag_path(tag), class: "admin-button admin-button--secondary" %>
+              <% if tag.taggings_count.zero? %>
+                <%= button_to "удалить", admin_tag_path(tag), method: :delete, class: "admin-button admin-button--danger" %>
+              <% end %>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

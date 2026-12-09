@@ -1,15 +1,19 @@
-<footer class="site-footer">
-  <div class="site-footer__inner">
-    <%= link_to root_path, class: "site-footer__logo", aria: { label: "Вектор — на главную" } do %>
-      <%= render "shared/brand", black: true %>
+<footer class="site-footer vector-footer">
+  <div class="vector-footer__inner">
+    <%= link_to root_path, aria: { label: "Вектор — на главную" } do %>
+      <%= image_tag "vector-mark.svg", alt: "Вектор" %>
     <% end %>
-    <p class="site-footer__author">Алина Мочалова</p>
-    <%= link_to "@vaguesorrow", "https://t.me/vaguesorrow", class: "site-footer__contact" %>
-    <%= link_to "о проекте", about_path, class: "site-footer__about" %>
-    <%= link_to "https://t.me/vector_alma", class: "site-footer__telegram" do %>
-      <span>telegram</span>
-      <%= image_tag "black_arrow.svg", alt: "", class: "design-arrow" %>
-    <% end %>
-    <p class="site-footer__copyright">©вектор, 2026</p>
+    <nav aria-label="навигация в подвале" class="vector-footer__links">
+      <%= link_to "статьи", user_signed_in? ? articles_path : new_user_session_path %>
+      <%= link_to "о проекте", about_path %>
+    </nav>
+    <div class="vector-footer__links">
+      <p>связаться</p>
+      <%= link_to "@vaguesorrow", "https://t.me/vaguesorrow" %>
+    </div>
+    <%= render "shared/button", label: "присоединиться в Telegram", url: "https://t.me/vector_alma", variant: :secondary, icon: true,
+      options: { class: "vector-footer__action" } %>
+    <p class="vector-footer__note">Вектор не является официальным ресурсом приёмных комиссий.</p>
+    <p class="vector-footer__copyright">© Вектор, 2026</p>
   </div>
 </footer>

@@ -1,0 +1,11 @@
+<fieldset class="field admin-topic-choices">
+  <legend><%= label %></legend>
+  <% topics = ActsAsTaggableOn::Tag.order(:name).pluck(:name) %>
+  <%= form.collection_check_boxes :tag_list, topics, :itself, :itself, checked: form.object.tag_list.to_a do |choice| %>
+    <%= choice.label do %>
+      <%= choice.check_box %>
+      <span><%= choice.text %></span>
+    <% end %>
+  <% end %>
+  <% if topics.empty? %><p>пока нет тем. <%= link_to "добавить тему", new_admin_tag_path %></p><% end %>
+</fieldset>

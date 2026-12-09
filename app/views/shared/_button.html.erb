@@ -1,0 +1,14 @@
+<% variant = local_assigns.fetch(:variant, :primary) %>
+<% attributes = local_assigns.fetch(:options, {}).dup %>
+<% attributes[:class] = class_names("vector-button", "vector-button--#{variant}", attributes[:class]) %>
+<% content = capture do %>
+  <span><%= label %></span>
+  <% if local_assigns[:icon] %>
+    <%= image_tag "vector-arrow.svg", alt: "", class: "vector-button__icon" %>
+  <% end %>
+<% end %>
+<% if local_assigns[:url] %>
+  <%= link_to content, url, attributes %>
+<% else %>
+  <%= button_tag content, **attributes, type: :submit %>
+<% end %>

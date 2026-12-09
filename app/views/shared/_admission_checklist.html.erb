@@ -1,0 +1,15 @@
+<ul class="admission-checklist">
+  <% step.admission_checklist_items.each do |item| %>
+    <li>
+      <%= form_with url: checklist_admission_route_path(route, step_id: step.id, item_id: item.id),
+        method: :patch, data: { controller: "checklist" } do |form| %>
+        <%= form.label :completed, for: dom_id(item) do %>
+          <%= form.check_box :completed, id: dom_id(item), checked: completed_item_ids.include?(item.id),
+            data: { action: "change->checklist#save" } %>
+          <span><%= item.body %></span>
+        <% end %>
+        <noscript><%= render "shared/button", label: "сохранить отметку", variant: :secondary %></noscript>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

@@ -1,11 +1,11 @@
 module Admin
   class QuizzesController < ResourcesController
-    manages Quiz, "Тесты", [
-      [ :title, "Название", "text" ],
-      [ :description, "Описание", "textarea" ],
-      [ :cover_url, "Обложка (URL)", "text" ],
-      [ :article_id, "Статья (необязательно)", "Article" ],
-      [ :published, "Опубликовано", "boolean" ]
+    manages Quiz, "тесты", [
+      [ :title, "название", "text" ],
+      [ :description, "описание", "textarea" ],
+      [ :cover_url, "обложка (URL)", "text" ],
+      [ :article_id, "статья (необязательно)", "Article" ],
+      [ :published, "опубликовано", "boolean" ]
     ]
     before_action :prepare_questions, only: %i[new edit]
 

@@ -1,0 +1,8 @@
+<%= render "shared/form_errors", record: post %>
+<%= form_with model: post do |form| %>
+  <%= form.label :body, "текст поста" %>
+  <%= form.text_area :body, required: true %>
+  <%= form.label :tag_list, "темы" %>
+  <%= render "shared/topic_choices", form: form %>
+  <%= form.submit label %>
+<% end %>

@@ -1,0 +1,38 @@
+<p class="admin-back"><%= render "shared/back_link", label: "жалобы", url: admin_post_reports_path %></p>
+<h1>жалоба на пост</h1>
+<dl>
+  <dt>автор жалобы</dt><dd><%= @report.reporter.email %></dd>
+  <dt>причина</dt><dd><%= @report.reason %></dd>
+  <dt>статус</dt><dd><%= @report.open? ? "открыта" : "закрыта" %></dd>
+  <% if @report.reviewed_at %>
+    <dt>рассмотрена</dt><dd><%= l @report.reviewed_at %> <%= @report.moderator&.email %></dd>
+  <% end %>
+</dl>
+<% if @report.open? %>
+  <%= button_to "закрыть жалобу", close_admin_post_report_path(@report), method: :patch, class: "admin-button" %>
+<% end %>
+
+<% if @moderation_actions.any? %>
+  <h2>история модерации</h2>
+  <ul>
+    <% @moderation_actions.each do |action| %>
+      <li>
+        <%= action.target_type == "Post" ? "скрыт пост" : "скрыт комментарий" %> ·
+        <%= action.moderator_name %> · <%= l action.created_at %> · <%= action.reason %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<h2>пост</h2>
+<p><%= @report.post.user.email %></p>
+<p><%= @report.post.body %></p>
+<%= render "moderation", material: @report.post, path: hide_post_admin_post_report_path(@report), label: "скрыть пост" %>
+
+<h2>комментарии</h2>
+<% @comments.each do |comment| %>
+  <section>
+    <p><strong><%= comment.user.email %></strong> <%= comment.body %></p>
+    <%= render "moderation", material: comment, path: hide_comment_admin_post_report_path(@report, comment_id: comment.id), label: "скрыть комментарий" %>
+  </section>
+<% end %>

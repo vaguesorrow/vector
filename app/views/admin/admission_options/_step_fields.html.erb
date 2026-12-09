@@ -1,0 +1,43 @@
+<fieldset data-nested-row <%= "hidden" if form.object.marked_for_destruction? %>>
+  <legend>этап</legend>
+  <%= form.hidden_field :id if form.object.persisted? %>
+  <%= form.hidden_field :_destroy, value: form.object.marked_for_destruction? ? "1" : "0", data: { nested_destroy: true } %>
+  <div class="field">
+    <%= form.label :name, "название этапа" %>
+    <%= form.text_field :name %>
+  </div>
+  <div class="field">
+    <%= form.label :instruction, "инструкция" %>
+    <%= form.text_area :instruction %>
+  </div>
+  <div class="field">
+    <%= form.label :position, "позиция этапа" %>
+    <%= form.number_field :position, min: 0, data: { nested_position: true } %>
+  </div>
+  <% { opens_on: "дата открытия", due_on: "дата окончания", verified_on: "дата проверки" }.each do |field, label| %>
+    <div class="field">
+      <%= form.label field, label %>
+      <%= form.date_field field %>
+    </div>
+  <% end %>
+  <div class="field">
+    <%= form.label :source_url, "ссылка на источник" %>
+    <%= form.url_field :source_url %>
+  </div>
+
+  <section data-nested-group>
+    <h3>чек-лист</h3>
+    <div data-nested-list>
+      <%= form.fields_for :admission_checklist_items, include_id: false do |item| %>
+        <%= render "item_fields", form: item %>
+      <% end %>
+    </div>
+    <template data-nested-template data-placeholder="NEW_ITEM">
+      <%= form.fields_for :admission_checklist_items, AdmissionChecklistItem.new, child_index: "NEW_ITEM", include_id: false do |item| %>
+        <%= render "item_fields", form: item %>
+      <% end %>
+    </template>
+    <button type="button" class="admin-button admin-button--secondary" data-action="admission-form#add">добавить пункт</button>
+  </section>
+  <button type="button" class="admin-button admin-button--danger" data-action="admission-form#remove">убрать этап</button>
+</fieldset>

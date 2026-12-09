@@ -1,0 +1,19 @@
+<% content_for :title, "смена пароля — Вектор" %>
+<main>
+  <h1>смена пароля</h1>
+  <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |form| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+    <%= form.hidden_field :reset_password_token %>
+    <div class="field">
+      <%= form.label :password, "новый пароль" %>
+      <%= form.password_field :password, autofocus: true, autocomplete: "new-password" %>
+      <% if @minimum_password_length %><p>не менее <%= @minimum_password_length %> символов</p><% end %>
+    </div>
+    <div class="field">
+      <%= form.label :password_confirmation, "повтори новый пароль" %>
+      <%= form.password_field :password_confirmation, autocomplete: "new-password" %>
+    </div>
+    <%= form.submit "сменить пароль" %>
+  <% end %>
+  <p><%= render "shared/back_link", label: "к входу", url: new_session_path(resource_name) %></p>
+</main>

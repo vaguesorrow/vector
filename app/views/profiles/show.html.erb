@@ -1,0 +1,85 @@
+<% content_for :title, "профиль — Вектор" %>
+<%= render "shared/account_header" %>
+<main class="account-main profile-page">
+  <% if flash[:profile_notice].present? %><p role="status"><%= flash[:profile_notice] %></p><% end %>
+  <header class="profile-heading">
+    <% if (avatar_url = http_source_url(@profile.avatar_url)) %>
+      <%= image_tag avatar_url, alt: "", class: "profile-heading__avatar", referrerpolicy: "no-referrer" %>
+    <% else %>
+      <div class="profile-heading__avatar profile-heading__avatar--initials" aria-hidden="true">
+        <%= profile_initials(@profile.display_name) %>
+      </div>
+    <% end %>
+    <div class="profile-heading__details">
+      <h1><%= @profile.display_name %></h1>
+      <p><%= profile_audience_stage(@profile.audience_stage) %></p>
+      <% if @profile.bio.present? %><p class="profile-heading__bio"><%= @profile.bio %></p><% end %>
+    </div>
+    <div class="profile-actions profile-heading__actions">
+      <%= render "shared/button", label: "настройки", url: edit_profile_path, variant: :text, icon: true %>
+      <% if current_user.admin? %>
+        <%= render "shared/button", label: "администрирование", url: admin_root_path, variant: :text, icon: true %>
+      <% end %>
+    </div>
+  </header>
+
+  <section id="saved-routes" aria-labelledby="saved-routes-heading">
+    <h2 id="saved-routes-heading">мои маршруты</h2>
+    <% if @routes.any? %>
+      <ul class="profile-routes">
+        <% @routes.each do |route| %>
+          <% option = route.admission_option %>
+          <li>
+            <%= link_to admission_route_path(route), class: "profile-route" do %>
+              <h3><%= option.program.university.name %> · <%= option.program.name %></h3>
+              <p><%= admission_conditions(option) %></p>
+              <% if option.archived_at? %><span class="admission-archive">в архиве</span><% end %>
+              <%= render "shared/admission_progress", steps: option.admission_steps,
+                completed_item_ids: route.admission_checklist_completions.map(&:admission_checklist_item_id).to_set %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="profile-empty">сохраните вариант поступления, чтобы следить за этапами и сроками.</p>
+    <% end %>
+    <%= render "shared/button", label: "добавить маршрут", url: new_admission_route_path, icon: true,
+      options: { class: "profile-route-add" } %>
+  </section>
+
+  <section aria-labelledby="profile-saves-heading">
+    <div class="profile-section-heading">
+      <h2 id="profile-saves-heading">сохранённое</h2>
+      <%= render "shared/button", label: "посмотреть все", url: saves_path, variant: :text, icon: true %>
+    </div>
+    <% if @saved_materials.any? %>
+      <div class="home-materials__grid">
+        <% @saved_materials.each do |material| %>
+          <% if material.is_a?(Article) %>
+            <%= render "articles/card", article: material %>
+          <% else %>
+            <%= render "posts/card", post: material %>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="profile-empty">здесь появятся сохранённые статьи и посты.</p>
+    <% end %>
+  </section>
+
+  <section aria-labelledby="profile-posts-heading">
+    <div class="profile-section-heading">
+      <h2 id="profile-posts-heading">мои посты</h2>
+      <% unless current_user.blocked? %>
+        <%= render "shared/button", label: "написать пост", url: posts_path(anchor: "new-post"), icon: true %>
+      <% end %>
+    </div>
+    <% if @posts.any? %>
+      <div class="home-materials__grid">
+        <%= render partial: "posts/card", collection: @posts, as: :post %>
+      </div>
+    <% else %>
+      <p class="profile-empty profile-empty--posts">у вас пока нет опубликованных постов.</p>
+    <% end %>
+  </section>
+</main>

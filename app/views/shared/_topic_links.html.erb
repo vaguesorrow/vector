@@ -1,0 +1,3 @@
+<% if topics.any? %>
+  <p><% topics.each do |tag| %><%= link_to tag.name, catalog_path(tag: tag.name) %> <% end %></p>
+<% end %>

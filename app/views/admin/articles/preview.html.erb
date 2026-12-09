@@ -2,13 +2,17 @@
 <article class="admin-preview">
   <% if (cover = admin_preview_cover(@record)) %><%= image_tag cover, alt: "", class: "admin-preview__cover", referrerpolicy: "no-referrer" %><% end %>
   <header class="admin-preview__heading">
-    <p class="admin-eyebrow"><%= @record.category&.name.presence || "Без категории" %></p>
-    <h2><%= @record.title.presence || "Без заголовка" %></h2>
+    <% if @record.tag_list.any? %><p class="admin-eyebrow"><%= @record.tag_list.join(" · ") %></p><% end %>
+    <h2><%= @record.title.presence || "без заголовка" %></h2>
     <% if @record.excerpt.present? %><p class="admin-preview__description"><%= @record.excerpt %></p><% end %>
     <p class="admin-preview__meta"><%= @record.user&.display_name %></p>
   </header>
-  <div class="admin-preview__body" data-controller="article-preview" data-article-preview-format-value="<%= @record.body_format %>">
-    <textarea data-article-preview-target="source" hidden><%= @record.body %></textarea>
-    <div data-article-preview-target="content"><%= simple_format(@record.body) %></div>
-  </div>
+  <% if @record.body_format == "html" %>
+    <div class="admin-preview__body article-text"><%= @record.body_for_display.html_safe %></div>
+  <% else %>
+    <div class="admin-preview__body article-text" data-controller="article-preview" data-article-preview-format-value="markdown">
+      <textarea data-article-preview-target="source" hidden><%= @record.body %></textarea>
+      <div data-article-preview-target="content"><%= simple_format(@record.body) %></div>
+    </div>
+  <% end %>
 </article>

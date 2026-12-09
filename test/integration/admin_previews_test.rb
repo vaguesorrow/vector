@@ -5,14 +5,13 @@ class AdminPreviewsTest < ActionDispatch::IntegrationTest
 
   setup do
     @admin = User.create!(email: "preview-admin@example.test", password: "password123", display_name: "Автор", role: "admin")
-    @category = Category.create!(name: "Категория", slug: "preview-category")
-    @article = Article.create!(title: "Статья", body: "## Заголовок", user: @admin, category: @category)
+    @article = Article.create!(title: "Статья", body: "## Заголовок", user: @admin)
     @quiz = Quiz.create!(title: "Тест")
     @question = @quiz.quiz_questions.create!(body: "Вопрос", position: 0, explanation: "Объяснение",
       answer_options_attributes: 4.times.map { |i| { body: "Ответ #{i}", position: i, correct: i.zero? } })
   end
 
-  test "previews require administrator access" do
+  test "article previews allow editors and block readers" do
     get preview_admin_article_path(@article)
     assert_redirected_to new_user_session_path
     post preview_admin_quizzes_path, params: { quiz: { title: "Draft" } }
@@ -20,7 +19,7 @@ class AdminPreviewsTest < ActionDispatch::IntegrationTest
     %w[reader editor].each do |role|
       sign_in User.create!(email: "preview-#{role}@example.test", password: "password123", display_name: role, role: role)
       get preview_admin_article_path(@article)
-      assert_response :forbidden
+      assert_response(role == "editor" ? :success : :forbidden)
       post preview_admin_quiz_path(@quiz), params: { quiz: { title: "Draft" } }
       assert_response :forbidden
     end
@@ -38,7 +37,8 @@ class AdminPreviewsTest < ActionDispatch::IntegrationTest
     end
     assert_response :success
     assert_select ".admin-preview h2", "Несохранённый заголовок"
-    assert_select "textarea[data-article-preview-target=source]", text: /ql-font-fyl/
+    assert_select ".admin-preview__body p", "Текст"
+    assert_select ".admin-preview__body [style], .admin-preview__body [class^=ql-font-]", count: 0
     assert_select ".admin-preview__cover", count: 0
     assert_equal "Статья", @article.reload.title
     assert_equal "markdown", @article.body_format
@@ -52,7 +52,7 @@ class AdminPreviewsTest < ActionDispatch::IntegrationTest
       post preview_admin_quizzes_path, params: { quiz: { title: "Новый тест" } }
       assert_response :success
       assert_select ".admin-preview h2", "Новый тест"
-      assert_select ".admin-preview", text: /В тесте пока нет вопросов/
+      assert_select ".admin-preview", text: /в тесте пока нет вопросов/
     end
   end
 
@@ -80,9 +80,9 @@ class AdminPreviewsTest < ActionDispatch::IntegrationTest
     sign_in @admin
     [ [ @article, admin_articles_path, new_admin_article_path ], [ @quiz, admin_quizzes_path, new_admin_quiz_path ] ].each do |record, list, form|
       get list
-      assert_select "a[href=?][target=_blank]", admin_preview_path_for(record), text: "Превью"
+      assert_select "a[href=?][target=_blank]", admin_preview_path_for(record), text: "превью"
       get form
-      assert_select "button[formtarget=_blank][formnovalidate]", "Превью"
+      assert_select "button[formtarget=_blank][formnovalidate]", "превью"
     end
   end
 

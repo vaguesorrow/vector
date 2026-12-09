@@ -1,0 +1,10 @@
+<% if material.hidden? %>
+  <p>скрыто модератором. Причина: <%= material.moderation_reason %></p>
+<% else %>
+  <% if material.removed? %><p>удалено автором</p><% end %>
+  <%= form_with url: path, method: :patch do |form| %>
+    <%= form.label :moderation_reason, "причина решения", for: "#{dom_id(material)}_moderation_reason" %>
+    <%= form.text_field :moderation_reason, required: true, id: "#{dom_id(material)}_moderation_reason" %>
+    <%= form.submit label, class: "admin-button admin-button--danger" %>
+  <% end %>
+<% end %>

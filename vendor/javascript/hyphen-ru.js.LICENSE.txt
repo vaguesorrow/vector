@@ -1,0 +1,1 @@
+/*! hyphen 1.14.1 • https://github.com/ytiurin/hyphen • see hyphen-ru.LICENSE */

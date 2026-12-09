@@ -1,24 +1,21 @@
-<% content_for :title, "Вход — Вектор" %>
-<%= render layout: "devise/shared/auth_frame", locals: { heading: "снова на связи", description: "Заходи в свой аккаунт. Продолжим путь к поступлению вместе.", form_label: "Вход в аккаунт" } do %>
-  <h2>войти в аккаунт</h2>
-  <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "auth-form" }) do |f| %>
+<% content_for :title, "вход — Вектор" %>
+<%= render layout: "devise/shared/auth_frame", locals: { heading: "вход в аккаунт", description: "войдите, чтобы открыть сохранённые маршруты поступления и материалы.", form_label: "вход в аккаунт" } do %>
+  <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "auth-form", data: { turbo: false } }) do |f| %>
     <div class="auth-field">
-      <%= f.label :email, "Электронная почта" %>
+      <%= f.label :email, "электронная почта" %>
       <%= f.email_field :email, autofocus: true, autocomplete: "email", required: true %>
     </div>
     <div class="auth-field">
-      <%= f.label :password, "Пароль" %>
+      <%= f.label :password, "пароль" %>
       <%= f.password_field :password, autocomplete: "current-password", required: true %>
     </div>
     <div class="auth-options">
       <% if devise_mapping.rememberable? %>
-        <label class="auth-checkbox"><%= f.check_box :remember_me %><span>Запомнить меня</span></label>
+        <label class="auth-checkbox"><%= f.check_box :remember_me %><span>запомнить меня</span></label>
       <% end %>
-      <%= link_to "Забыли пароль?", new_password_path(resource_name) if devise_mapping.recoverable? %>
+      <%= link_to "забыли пароль?", new_password_path(resource_name) if devise_mapping.recoverable? %>
     </div>
-    <%= f.button type: "submit", class: "auth-submit" do %>
-      <span>войти</span><%= image_tag "black_arrow.svg", alt: "", class: "design-arrow" %>
-    <% end %>
+    <%= render "shared/button", label: "войти", icon: true, options: { class: "auth-submit" } %>
   <% end %>
-  <p class="auth-switch">Ещё нет аккаунта? <%= link_to "Зарегистрироваться", new_registration_path(resource_name) %></p>
+  <p class="auth-switch">ещё нет аккаунта? <%= link_to "запросить приглашение", root_path(anchor: "home-subscribe") %></p>
 <% end %>

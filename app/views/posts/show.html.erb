@@ -1,0 +1,50 @@
+<main>
+  <p><%= render "shared/back_link", label: "к постам", url: posts_path %></p>
+  <% if notice.present? %><p role="status"><%= notice %></p><% end %>
+  <% if alert.present? %><p role="alert"><%= alert %></p><% end %>
+  <article>
+    <h1>пост · <%= @post.user.display_name %></h1>
+    <p><%= @post.body %></p>
+    <%= render "shared/topic_links", topics: @post.tags %>
+  </article>
+  <% if current_user %>
+    <% if @post.user_id == current_user.id %>
+      <%= link_to "редактировать пост", edit_post_path(@post) %>
+      <%= button_to "удалить пост", post_path(@post), method: :delete %>
+    <% end %>
+    <% if @like %>
+      <%= button_to "убрать лайк", post_like_path(@post), method: :delete %>
+    <% elsif !current_user.blocked? %>
+      <%= button_to "поставить лайк", post_like_path(@post) %>
+    <% end %>
+    <% if @save %>
+      <%= button_to "убрать из сохранённого", save_path(@save), method: :delete %>
+    <% else %>
+      <%= button_to "сохранить", saves_path, params: { save: { saveable_type: "Post", saveable_id: @post.id } } %>
+    <% end %>
+    <% unless current_user.blocked? %>
+      <details>
+        <summary>пожаловаться</summary>
+        <%= form_with scope: :post_report, url: post_reports_path(@post) do |form| %>
+          <%= form.label :reason, "причина жалобы" %>
+          <%= form.text_area :reason, required: true %>
+          <%= form.submit "отправить жалобу" %>
+        <% end %>
+      </details>
+    <% end %>
+  <% end %>
+
+  <h2>комментарии</h2>
+  <% @comments.each do |comment| %>
+    <section id="<%= dom_id(comment) %>">
+      <p><strong><%= comment.user.display_name %></strong> <%= comment.body %></p>
+      <% if comment.user_id == current_user&.id %>
+        <%= link_to "редактировать комментарий", edit_post_comment_path(@post, comment) %>
+        <%= button_to "удалить комментарий", post_comment_path(@post, comment), method: :delete %>
+      <% end %>
+    </section>
+  <% end %>
+  <% if current_user && !current_user.blocked? %>
+    <%= render "post_comments/form", comment: @comment, url: post_comments_path(@post), label: "комментировать" %>
+  <% end %>
+</main>

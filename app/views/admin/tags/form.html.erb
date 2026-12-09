@@ -1,0 +1,10 @@
+<p class="admin-back"><%= render "shared/back_link", label: "темы", url: admin_tags_path %></p>
+<h1><%= @tag.persisted? ? "редактировать тему" : "добавить тему" %></h1>
+<%= render "shared/form_errors", record: @tag %>
+<%= form_with model: @tag, scope: :tag, url: @tag.persisted? ? admin_tag_path(@tag) : admin_tags_path, class: "admin-editor" do |form| %>
+  <div class="field">
+    <%= form.label :name, "название" %>
+    <%= form.text_field :name, required: true, maxlength: 255 %>
+  </div>
+  <%= form.submit "сохранить", class: "admin-button" %>
+<% end %>

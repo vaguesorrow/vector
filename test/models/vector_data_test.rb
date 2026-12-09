@@ -4,8 +4,7 @@ class VectorDataTest < ActiveSupport::TestCase
   setup do
     @one = User.create!(email: "one@example.test", password: "password123", display_name: "One")
     @two = User.create!(email: "two@example.test", password: "password123", display_name: "Two")
-    @category = Category.create!(name: "Documents", slug: "documents")
-    @article = @one.articles.create!(category: @category, title: "Demo article", body: "## Heading")
+    @article = @one.articles.create!(title: "Demo article", body: "## Heading")
   end
 
   test "profile and personal links are unique and required values reject blank strings" do
@@ -14,8 +13,6 @@ class VectorDataTest < ActiveSupport::TestCase
     assert_not @one.profile.update(display_name: " ")
     @one.article_likes.create!(article: @article)
     assert_not @one.article_likes.new(article: @article).valid?
-    @one.category_subscriptions.create!(category: @category)
-    assert_not @one.category_subscriptions.new(category: @category).valid?
     assert_raises(ActiveRecord::RecordNotUnique) do
       ArticleLike.insert_all!([ { user_id: @one.id, article_id: @article.id } ])
     end

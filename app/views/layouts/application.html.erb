@@ -9,6 +9,9 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <% if response.headers["Cache-Control"] == "no-store" %>
+      <meta name="turbo-cache-control" content="no-cache">
+    <% end %>
     <%= yield :head %>
 
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
@@ -24,10 +27,20 @@
   </head>
 
   <% auth_page = devise_controller? && %w[sessions registrations].include?(controller_name) && %w[new create].include?(action_name) %>
-  <body class="<%= auth_page ? 'public-page public-page--auth' : ("public-page #{action_name == 'index' ? 'public-page--home' : 'public-page--about'}" if controller_path == "pages") %>">
+  <% account_page = %w[profiles admission_routes].include?(controller_path) %>
+  <% page_class = if auth_page
+    "public-page public-page--auth"
+  elsif account_page
+    "public-page public-page--account"
+  elsif controller_path == "articles"
+    "public-page public-page--article"
+  elsif controller_path == "pages"
+    "public-page #{action_name == "index" ? "public-page--home" : "public-page--about"}"
+  end %>
+  <body class="<%= page_class %>">
     <div class="site-content">
       <%= yield %>
     </div>
-    <%= render "shared/footer" if controller_path == "pages" || auth_page %>
+    <%= render "shared/footer" if %w[pages articles].include?(controller_path) || auth_page || account_page %>
   </body>
 </html>

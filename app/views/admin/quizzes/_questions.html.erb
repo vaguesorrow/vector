@@ -1,5 +1,5 @@
 <section class="admin-quiz" data-controller="quiz-form">
-  <h2>Вопросы</h2>
+  <h2>вопросы</h2>
   <p>У каждого вопроса ровно 4 варианта ответа и один правильный. После появления попыток можно исправлять текст, но нельзя менять структуру и правильность ответов.</p>
   <div data-quiz-form-target="questions">
     <%= form.fields_for :quiz_questions do |question| %>
@@ -13,5 +13,5 @@
       <%= render "admin/quizzes/question", question: question %>
     <% end %>
   </template>
-  <button type="button" class="admin-button admin-button--secondary" data-action="quiz-form#add">Добавить вопрос</button>
+  <button type="button" class="admin-button admin-button--secondary" data-action="quiz-form#add">добавить вопрос</button>
 </section>

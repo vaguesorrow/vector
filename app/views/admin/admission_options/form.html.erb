@@ -1,0 +1,52 @@
+<p class="admin-back"><%= render "shared/back_link", label: "варианты поступления", url: admin_admission_options_path %></p>
+<h1><%= @option.persisted? ? "редактировать вариант" : "добавить вариант" %></h1>
+<% if @option.archived_at? %><p>вариант в архиве</p><% end %>
+<p>
+  <%= link_to "добавить вуз", new_admin_university_path %> ·
+  <%= link_to "добавить программу", new_admin_program_path %> ·
+  <%= link_to "добавить способ поступления", new_admin_admission_method_path %>
+</p>
+<%= render "shared/form_errors", record: @option %>
+<%= form_with model: [:admin, @option], class: "admin-editor", data: { controller: "admission-form" } do |form| %>
+  <div class="field">
+    <%= label_tag "admission_option_university_id", "вуз" %>
+    <%= select_tag "admission_option[university_id]", options_from_collection_for_select(@universities, :id, :name, @university_id),
+      include_blank: "выберите вуз", required: true,
+      data: { admission_form_target: "university", action: "change->admission-form#filterPrograms" } %>
+  </div>
+  <div class="field">
+    <%= form.label :program_id, "программа" %>
+    <% programs = @universities.flat_map { |university| university.programs.sort_by(&:name) } %>
+    <% program_choices = programs.map { |program| [program.name, program.id, { data: { university_id: program.university_id } }] } %>
+    <%= form.select :program_id, program_choices, { include_blank: "выберите программу" },
+      { required: true, data: { admission_form_target: "program" } } %>
+  </div>
+  <div class="field">
+    <%= form.label :admission_method_id, "способ поступления" %>
+    <%= form.collection_select :admission_method_id, @methods, :id, :name, { prompt: "выберите способ" }, { required: true } %>
+  </div>
+  <div class="field">
+    <%= form.label :admission_year, "год приёма" %>
+    <%= form.number_field :admission_year, min: 1, required: true %>
+  </div>
+  <div class="field">
+    <%= form.label :conditions, "условия приёма" %>
+    <%= form.text_area :conditions %>
+  </div>
+
+  <section data-nested-group>
+    <h2>этапы</h2>
+    <div data-nested-list>
+      <%= form.fields_for :admission_steps, include_id: false do |step| %>
+        <%= render "step_fields", form: step %>
+      <% end %>
+    </div>
+    <template data-nested-template data-placeholder="NEW_STEP">
+      <%= form.fields_for :admission_steps, AdmissionStep.new, child_index: "NEW_STEP", include_id: false do |step| %>
+        <%= render "step_fields", form: step %>
+      <% end %>
+    </template>
+    <button type="button" class="admin-button admin-button--secondary" data-action="admission-form#add">добавить этап</button>
+  </section>
+  <%= form.submit "сохранить", class: "admin-button" %>
+<% end %>

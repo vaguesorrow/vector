@@ -4,10 +4,10 @@ class SubscribersTest < ActionDispatch::IntegrationTest
   test "home page offers a public subscription form with unchecked consent" do
     get root_path
     assert_response :success
-    assert_select "form[action=?][method=post]", subscribers_path
+    assert_select "form[action=?][method=post]", invitation_requests_path
     assert_select "input[type=email][name=email][required]"
     assert_select "input[type=checkbox][name=consent][required]:not([checked])"
-    assert_select "input[type=checkbox][name=marketing_consent][required]:not([checked])"
+    assert_select "input[type=checkbox][name=marketing_consent]:not([required]):not([checked])"
   end
 
   test "guest subscribes and sees confirmation" do
@@ -19,7 +19,7 @@ class SubscribersTest < ActionDispatch::IntegrationTest
     assert NewsletterSubscriber.last.marketing_consent_at.present?
     assert_redirected_to root_path
     follow_redirect!
-    assert_select "[role=status]", "Спасибо! Вы подписались."
+    assert_select "[role=status]", "спасибо! Вы подписались."
   end
 
   test "marketing consent is recorded only when explicitly selected" do
@@ -39,7 +39,7 @@ class SubscribersTest < ActionDispatch::IntegrationTest
         post subscribers_path, params: { email: "example@mail.ru", consent: consent }
       end
       follow_redirect!
-      assert_select "[role=alert]", "Нужно согласие на обработку данных."
+      assert_select "[role=alert]", "нужно согласие на обработку данных."
     end
   end
 
@@ -49,7 +49,7 @@ class SubscribersTest < ActionDispatch::IntegrationTest
         post subscribers_path, params: { email: email, consent: "1", marketing_consent: "1" }
       end
       follow_redirect!
-      assert_select "[role=alert]", "Не удалось подписаться. Проверьте адрес."
+      assert_select "[role=alert]", "не удалось подписаться. Проверьте адрес."
     end
   end
 
@@ -59,7 +59,7 @@ class SubscribersTest < ActionDispatch::IntegrationTest
         post subscribers_path, params: { email: "example@mail.ru", consent: "1", marketing_consent: consent }
       end
       follow_redirect!
-      assert_select "[role=alert]", "Нужно согласие на получение рассылки."
+      assert_select "[role=alert]", "нужно согласие на получение рассылки."
     end
   end
 
@@ -70,7 +70,7 @@ class SubscribersTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to root_path
     follow_redirect!
-    assert_select "[role=status]", "Вы уже подписались на уведомления"
+    assert_select "[role=status]", "вы уже подписались на уведомления"
     assert_select "[role=alert]", count: 0
     assert subscriber.reload.marketing_consent_at.present?
     assert_raises(ActiveRecord::RecordNotUnique) do

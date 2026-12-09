@@ -11,7 +11,7 @@ module Admin
     end
 
     def index
-      scope = resource_model.order(id: :desc)
+      scope = resource_scope.order(id: :desc)
       # Parent filters are limited to explicitly configured foreign keys.
       resource_fields.each do |name, _, _|
         scope = scope.where(name => params[name]) if name.to_s.end_with?("_id") && params[name].present?
@@ -53,15 +53,19 @@ module Admin
 
     def destroy
       if @record.destroy
-        redirect_to url_for(action: :index), notice: "Запись удалена.", status: :see_other
+        redirect_to url_for(action: :index), notice: "запись удалена.", status: :see_other
       else
         redirect_to url_for(action: :index), alert: @record.errors.full_messages.join(". "), status: :see_other
       end
     rescue ActiveRecord::InvalidForeignKey
-      redirect_to url_for(action: :index), alert: "Удаление запрещено: есть связанные данные.", status: :see_other
+      redirect_to url_for(action: :index), alert: "удаление запрещено: есть связанные данные.", status: :see_other
     end
 
     private
+
+    def resource_scope
+      resource_model.all
+    end
 
     def resource_filters
       names = resource_fields.map(&:first).select { |name| name.to_s.end_with?("_id") }
@@ -79,7 +83,7 @@ module Admin
 
     def persist_record(method)
       if @record.public_send(method)
-        redirect_to (@record.is_a?(Category) ? url_for(action: :index) : url_for(action: :edit, id: @record.id)), notice: "Изменения сохранены.", status: :see_other
+        redirect_to url_for(action: :edit, id: @record.id), notice: "изменения сохранены.", status: :see_other
       else
         render "admin/resources/form", status: :unprocessable_content
       end

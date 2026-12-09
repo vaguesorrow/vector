@@ -1,0 +1,24 @@
+<% content_for :title, "посты — Вектор" %>
+<main>
+  <h1>посты</h1>
+  <% if current_user %>
+    <p><%= link_to "сохранённое", saves_path %></p>
+    <% unless current_user.blocked? %>
+      <section id="new-post" aria-label="написать пост">
+        <%= render "form", post: @post, label: "опубликовать" %>
+      </section>
+    <% end %>
+  <% else %>
+    <p><%= link_to "войти", new_user_session_path %></p>
+  <% end %>
+
+  <%= render "shared/topic_filter", path: posts_path %>
+  <% @posts.each do |post| %>
+    <article id="<%= dom_id(post) %>">
+      <h2><%= post.user.display_name %></h2>
+      <p><%= post.body %></p>
+      <%= render "shared/topic_links", topics: post.tags %>
+      <%= link_to "открыть пост", post_path(post) %>
+    </article>
+  <% end %>
+</main>

@@ -1,0 +1,18 @@
+<p class="admin-back"><%= render "shared/back_link", label: "варианты поступления", url: admin_admission_options_path %></p>
+<h1><%= @title %></h1>
+<%= render "shared/form_errors", record: @record %>
+<%= form_with model: [:admin, @record], class: "admin-editor" do |form| %>
+  <% if @model == Program %>
+    <div class="field">
+      <%= form.label :university_id, "вуз" %>
+      <%= form.collection_select :university_id, @universities, :id, :name, { prompt: "выберите вуз" }, { required: true } %>
+    </div>
+  <% end %>
+  <% @fields.each do |field, label| %>
+    <div class="field">
+      <%= form.label field, label %>
+      <%= form.text_field field, required: field != :code %>
+    </div>
+  <% end %>
+  <%= form.submit "сохранить", class: "admin-button" %>
+<% end %>

@@ -1,0 +1,16 @@
+<% scheduled = article.published? && article.published_at && article.published_at > Time.current %>
+<% requested = params[:publication_action] == "schedule" %>
+<% date = if requested
+  params.permit(:scheduled_publication_at)[:scheduled_publication_at]
+elsif scheduled
+  article.published_at.in_time_zone(publication_zone).strftime("%Y-%m-%dT%H:%M:%S")
+end %>
+<%= tag.details class: "admin-publication-schedule", open: scheduled || requested do %>
+  <summary><%= scheduled ? "публикация запланирована" : "запланировать публикацию" %></summary>
+  <div class="field">
+    <%= label_tag :scheduled_publication_at, "дата и время публикации (Москва)" %>
+    <%= datetime_local_field_tag :scheduled_publication_at, date, step: 1 %>
+  </div>
+  <%= button_tag "сохранить расписание", name: "publication_action", value: "schedule",
+    class: "admin-button admin-button--secondary" %>
+<% end %>

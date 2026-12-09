@@ -1,0 +1,11 @@
+<article class="home-material-card">
+  <%= link_to article_path(article), class: "home-material-card__link" do %>
+    <% if (cover = http_source_url(article.cover_url)) %>
+      <%= image_tag cover, alt: "", loading: "lazy", referrerpolicy: "no-referrer", class: "home-material-card__cover" %>
+    <% end %>
+    <div class="home-material-card__copy">
+      <%= content_tag local_assigns.fetch(:heading_tag, :h3), article.title %>
+      <p><%= article_announcement(article) %></p>
+    </div>
+  <% end %>
+</article>

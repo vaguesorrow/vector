@@ -1,0 +1,28 @@
+<div class="admin-page-heading"><h1>пользователи</h1></div>
+<div class="admin-table">
+  <table>
+    <thead><tr><th>имя</th><th>почта</th><th>роль</th><th>блокировка</th><th>действия</th></tr></thead>
+    <tbody>
+      <% @users.each do |user| %>
+        <tr>
+          <td><%= user.display_name %></td>
+          <td><%= user.email %></td>
+          <td><%= user.role %></td>
+          <% if user.blocked? %>
+            <td><%= l user.blocked_at %> · <%= user.block_reason %></td>
+            <td><%= button_to "разблокировать", admin_user_block_path(user), method: :delete, class: "admin-button" %></td>
+          <% else %>
+            <td>нет</td>
+            <td>
+              <%= form_with url: admin_user_block_path(user) do |form| %>
+                <%= form.label :block_reason, "причина блокировки", for: dom_id(user, :block_reason) %>
+                <%= form.text_field :block_reason, required: true, id: dom_id(user, :block_reason) %>
+                <%= form.submit "заблокировать", class: "admin-button admin-button--danger" %>
+              <% end %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
