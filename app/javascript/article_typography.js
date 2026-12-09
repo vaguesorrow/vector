@@ -25,6 +25,8 @@ export function applyArticleTypography(root) {
   function applyTextRun() {
     if (!nodes.length) return
     const source = nodes.map(node => node.data).join("")
+      // Quill used to serialize every ordinary space as a nonbreaking space.
+      .replace(/(?<!\S)(?:\S+\u00a0){3,}\S+/gu, run => run.replaceAll("\u00a0", " "))
     const characters = source.split("")
     for (const space of source.matchAll(/[ \t\r\n\f]+/g)) {
       const start = space.index

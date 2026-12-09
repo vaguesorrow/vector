@@ -1,4 +1,5 @@
-<main>
+<% content_for :title, "редактировать пост — Вектор" %>
+<main class="account-main community-page">
   <p><%= render "shared/back_link", label: "к посту", url: post_path(@post) %></p>
   <h1>редактировать пост</h1>
   <%= render "form", post: @post, label: "сохранить изменения" %>

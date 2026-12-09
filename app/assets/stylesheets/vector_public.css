@@ -19,7 +19,7 @@
 :is(.public-page, .admin) h3 { font-size: var(--text-h3); }
 :is(.public-page, .admin) p { font-size: var(--text-p); }
 
-:is(.site-header__nav, .site-header__menu, .account-header nav, .admin-nav, .vector-footer nav) {
+:is(.site-header__nav, .site-header__menu, .admin-nav, .vector-footer nav) {
   font-size: var(--text-p);
   line-height: 1.2;
 }

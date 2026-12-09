@@ -53,7 +53,7 @@ export default class extends Controller {
 
   sync() {
     if (!this.changed) return
-    this.inputTarget.value = this.quill.getText().trim() ? this.quill.getSemanticHTML() : ""
+    this.inputTarget.value = this.quill.getText().trim() ? this.quill.getSemanticHTML().replaceAll("&nbsp;", " ") : ""
     this.formatTarget.value = "html"
   }
 

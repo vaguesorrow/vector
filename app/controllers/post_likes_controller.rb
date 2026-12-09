@@ -10,6 +10,7 @@ class PostLikesController < CommunityController
 
   def destroy
     current_user.post_likes.where(post_id: params[:post_id]).delete_all
-    redirect_to posts_path, status: :see_other
+    post = Post.visible.find_by(id: params[:post_id])
+    redirect_to(post || posts_path, status: :see_other)
   end
 end

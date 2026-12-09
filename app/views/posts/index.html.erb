@@ -1,24 +1,30 @@
 <% content_for :title, "посты — Вектор" %>
-<main>
-  <h1>посты</h1>
-  <% if current_user %>
-    <p><%= link_to "сохранённое", saves_path %></p>
-    <% unless current_user.blocked? %>
-      <section id="new-post" aria-label="написать пост">
-        <%= render "form", post: @post, label: "опубликовать" %>
-      </section>
+<main class="account-main community-page">
+  <header class="community-page__heading">
+    <h1>посты</h1>
+    <% if current_user %>
+      <%= render "shared/button", label: "сохранённое", url: saves_path, variant: :secondary %>
+    <% else %>
+      <%= render "shared/button", label: "войти", url: new_user_session_path, variant: :secondary %>
     <% end %>
-  <% else %>
-    <p><%= link_to "войти", new_user_session_path %></p>
+  </header>
+
+  <% if current_user && !current_user.blocked? %>
+    <section id="new-post" class="community-panel" aria-labelledby="new-post-heading">
+      <h2 id="new-post-heading">написать пост</h2>
+      <%= render "form", post: @post, label: "опубликовать" %>
+    </section>
   <% end %>
 
-  <%= render "shared/topic_filter", path: posts_path %>
-  <% @posts.each do |post| %>
-    <article id="<%= dom_id(post) %>">
-      <h2><%= post.user.display_name %></h2>
-      <p><%= post.body %></p>
-      <%= render "shared/topic_links", topics: post.tags %>
-      <%= link_to "открыть пост", post_path(post) %>
-    </article>
-  <% end %>
+  <%= render "shared/topic_filter", path: posts_path, form_class: "community-topic-filter" %>
+  <div class="community-materials">
+    <% @posts.each do |post| %>
+      <article id="<%= dom_id(post) %>" class="community-panel">
+        <h2><%= post.user.display_name %></h2>
+        <p class="community-post-text"><%= post.body %></p>
+        <%= render "shared/topic_links", topics: post.tags %>
+        <%= render "shared/button", label: "открыть пост", url: post_path(post), variant: :secondary %>
+      </article>
+    <% end %>
+  </div>
 </main>

@@ -1,4 +1,4 @@
-<%= form_with url: path, method: :get do |form| %>
+<%= form_with url: path, method: :get, class: local_assigns[:form_class] do |form| %>
   <%= form.label :tag, "тема" %>
   <%= form.select :tag, ActsAsTaggableOn::Tag.order(:name).pluck(:name), selected: params[:tag], include_blank: "все темы" %>
   <%= form.submit "показать" %>

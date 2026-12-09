@@ -1,5 +1,5 @@
 <% content_for :title, "добавить маршрут — Вектор" %>
-<%= render "shared/account_header" %>
+<%= render "shared/site_header", header_class: "account-header" %>
 <main class="account-main profile-page">
   <%= render "shared/back_link", label: "к моим маршрутам", url: profile_path(anchor: "saved-routes"), class_name: "vector-button vector-button--text" %>
   <h1>добавить маршрут</h1>

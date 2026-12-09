@@ -15,35 +15,8 @@
   overflow-wrap: anywhere;
 }
 
-.account-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 32px;
-  padding-block: clamp(18px, 2.5vw, 42px);
-  border-bottom: 1px solid var(--account-ink);
-}
-
-.account-header .brand {
-  width: clamp(54px, 4.8vw, 83px);
-}
-
-.account-header nav {
-  flex: 1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px clamp(16px, 4vw, 72px);
-  align-items: center;
-}
-
-.account-header nav a {
-  text-decoration: none;
-}
-
-.account-header nav a[aria-current] {
-  margin-left: auto;
-  text-decoration: underline;
-  text-underline-offset: .25em;
+.account-header.site-header {
+  padding-inline: 0;
 }
 
 .account-main {
@@ -152,6 +125,8 @@
 }
 
 .profile-form .auth-field :is(select, textarea) {
+  box-sizing: border-box;
+  min-width: 0;
   width: 100%;
   min-height: 52px;
   padding: 10px 14px;
@@ -307,7 +282,6 @@
 @media (max-width: 768px) {
   .profile-routes,
   .admission-route__columns { grid-template-columns: minmax(0, 1fr); }
-  .account-header nav a[aria-current] { margin-left: 0; }
   .profile-heading { grid-template-columns: auto minmax(0, 1fr); }
   .profile-heading__actions { grid-column: 1 / -1; justify-content: start; }
 }

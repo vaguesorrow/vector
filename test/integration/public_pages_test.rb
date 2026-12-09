@@ -91,7 +91,46 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "the desktop and mobile menus show the same ordered links throughout the site" do
+    guest_menu = [
+      [ "главная", root_path ], [ "о проекте", about_path ], [ "статьи", new_user_session_path ],
+      [ "посты", posts_path ], [ "войти", new_user_session_path ]
+    ]
+    [ root_path, about_path, posts_path, new_user_session_path, new_user_password_path ].each do |path|
+      get path
+      assert_response :success
+      assert_site_menu guest_menu
+    end
+
+    %i[reader admin].each do |role|
+      user = User.create!(email: "navigation-#{role}@example.test", password: "password123", display_name: "Member", role: role)
+      article = user.articles.create!(title: "Статья", body: "Текст", published: true, published_at: Time.current)
+      sign_in user
+      menu = [
+        [ "главная", root_path ], [ "о проекте", about_path ], [ "статьи", articles_path ],
+        [ "посты", posts_path ], [ "мой профиль", profile_path ]
+      ]
+      menu << [ "администрирование", admin_root_path ] if role == :admin
+      [ root_path, about_path, article_path(article), catalog_path, posts_path, saves_path, profile_path,
+        edit_profile_path, new_admission_route_path ].each do |path|
+        get path
+        assert_response :success
+        assert_site_menu menu
+      end
+      sign_out user
+    end
+  end
+
   private
+
+  def assert_site_menu(expected)
+    assert_select "header.site-header", count: 1
+    [ ".site-header__nav--desktop", ".site-header__menu nav" ].each do |selector|
+      links = css_select("#{selector} a")
+      assert_equal expected, links.map { |link| [ link.text.strip, link["href"] ] }
+      assert_operator links.count { |link| link["aria-current"] == "page" }, :<=, 1
+    end
+  end
 
   def assert_public_navigation(article_destination = new_user_session_path)
     assert_select "header.site-header a.site-header__logo[href=?]", root_path

@@ -188,6 +188,35 @@ class CommunityTest < ActionDispatch::IntegrationTest
     assert post.reload.removed?
   end
 
+  test "article and post save buttons return to their material and list removal stays on the list" do
+    user, session = user_session("save-actions")
+    article = user.articles.create!(title: "Статья", body: "Текст", published: true, published_at: Time.current)
+    post = user.posts.create!(body: "Пост")
+
+    [ [ article, article_path(article) ], [ post, post_path(post) ] ].each do |material, path|
+      session.get path
+      session.assert_select "form[action=?] input[name=return_to_material][value='1']", saves_path
+      session.post saves_path, params: {
+        save: { saveable_type: material.class.name, saveable_id: material.id }, return_to_material: "1"
+      }
+      session.assert_redirected_to path
+      save = user.saves.find_by!(saveable: material)
+      session.get path
+      session.assert_select "form[action=?] input[name=return_to_material][value='1']", save_path(save)
+      session.delete save_path(save), params: { return_to_material: "1" }
+      session.assert_redirected_to path
+    end
+
+    session.post post_like_path(post)
+    session.assert_redirected_to post_path(post)
+    session.delete post_like_path(post)
+    session.assert_redirected_to post_path(post)
+
+    save = user.saves.create!(saveable: post)
+    session.delete save_path(save)
+    session.assert_redirected_to saves_path
+  end
+
   private
 
   def user_session(name, role: :reader)

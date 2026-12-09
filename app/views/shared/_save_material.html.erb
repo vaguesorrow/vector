@@ -1,0 +1,8 @@
+<% if save %>
+  <%= button_to "убрать из сохранённого", save_path(save), method: :delete,
+    params: { return_to_material: "1" }, class: "vector-button vector-button--secondary" %>
+<% else %>
+  <%= button_to "сохранить", saves_path,
+    params: { save: { saveable_type: material.class.name, saveable_id: material.id }, return_to_material: "1" },
+    class: "vector-button vector-button--primary" %>
+<% end %>

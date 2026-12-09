@@ -17,11 +17,7 @@
     <% elsif !current_user.blocked? %>
       <%= button_to "поставить лайк", post_like_path(@post) %>
     <% end %>
-    <% if @save %>
-      <%= button_to "убрать из сохранённого", save_path(@save), method: :delete %>
-    <% else %>
-      <%= button_to "сохранить", saves_path, params: { save: { saveable_type: "Post", saveable_id: @post.id } } %>
-    <% end %>
+    <%= render "shared/save_material", material: @post, save: @save %>
     <% unless current_user.blocked? %>
       <details>
         <summary>пожаловаться</summary>

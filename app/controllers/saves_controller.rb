@@ -29,7 +29,10 @@ class SavesController < ApplicationController
   private
 
   def after_change_path(material)
-    return article_path(material) if params[:return_to_article] == "1" && material.is_a?(Article)
+    if params[:return_to_material] == "1" || (params[:return_to_article] == "1" && material.is_a?(Article))
+      return article_path(material) if material.is_a?(Article) && Article.publicly_visible.exists?(material.id)
+      return post_path(material) if material.is_a?(Post) && material.visible?
+    end
 
     saves_path
   end

@@ -1,3 +1,7 @@
 <% if topics.any? %>
-  <p><% topics.each do |tag| %><%= link_to tag.name, catalog_path(tag: tag.name) %> <% end %></p>
+  <p>
+    <% topics.each do |tag| %>
+      <%= link_to tag.name, user_signed_in? ? catalog_path(tag: tag.name) : posts_path(tag: tag.name) %>
+    <% end %>
+  </p>
 <% end %>

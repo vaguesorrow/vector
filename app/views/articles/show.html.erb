@@ -1,5 +1,5 @@
 <% content_for :title, "#{@article.title} — Вектор" %>
-<%= render "shared/public_header", header_class: "article-page__header" %>
+<%= render "shared/site_header", header_class: "article-page__header" %>
 <main class="article-page">
   <%= render "shared/back_link", label: "к статьям", url: articles_path %>
   <article>
@@ -17,11 +17,5 @@
       </div>
     <% end %>
   </article>
-  <% if @save %>
-    <%= button_to "убрать из сохранённого", save_path(@save), method: :delete,
-      params: { return_to_article: "1" }, class: "vector-button vector-button--secondary" %>
-  <% else %>
-    <%= button_to "сохранить", saves_path, params: { save: { saveable_type: "Article", saveable_id: @article.id },
-      return_to_article: "1" }, class: "vector-button vector-button--primary" %>
-  <% end %>
+  <%= render "shared/save_material", material: @article, save: @save %>
 </main>

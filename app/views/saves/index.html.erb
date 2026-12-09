@@ -1,21 +1,28 @@
-<main>
-  <nav aria-label="вернуться из сохранённого">
-    <%= render "shared/back_link", label: "к профилю", url: profile_path %>
-    <%= link_to "посты", posts_path %>
+<% content_for :title, "сохранённое — Вектор" %>
+<main class="account-main community-page">
+  <nav class="profile-actions" aria-label="вернуться из сохранённого">
+    <%= render "shared/back_link", label: "к профилю", url: profile_path, class_name: "vector-button vector-button--text" %>
+    <%= render "shared/button", label: "посты", url: posts_path, variant: :text %>
   </nav>
   <h1>сохранённое</h1>
-  <% if @saves.empty? %><p>здесь появятся сохранённые материалы.</p><% end %>
-  <% @saves.each do |save| %>
-    <% material = save.saveable %>
-    <% next unless material %>
-    <article id="<%= dom_id(save) %>">
-      <% if material.is_a?(Post) %>
-        <h2><%= link_to truncate(material.body, length: 120), post_path(material) %></h2>
-      <% else %>
-        <h2><%= link_to material.title, article_path(material) %></h2>
-        <% if material.excerpt.present? %><p><%= material.excerpt %></p><% end %>
+  <% if @saves.empty? %>
+    <p class="community-panel profile-empty">здесь появятся сохранённые материалы.</p>
+  <% else %>
+    <div class="community-materials">
+      <% @saves.each do |save| %>
+        <% material = save.saveable %>
+        <% next unless material %>
+        <article id="<%= dom_id(save) %>" class="community-panel">
+          <% if material.is_a?(Post) %>
+            <h2><%= link_to truncate(material.body, length: 120), post_path(material) %></h2>
+          <% else %>
+            <h2><%= link_to material.title, article_path(material) %></h2>
+            <% if material.excerpt.present? %><p><%= material.excerpt %></p><% end %>
+          <% end %>
+          <%= button_to "убрать из сохранённого", save_path(save), method: :delete,
+            class: "vector-button vector-button--secondary" %>
+        </article>
       <% end %>
-      <%= button_to "убрать из сохранённого", save_path(save), method: :delete %>
-    </article>
+    </div>
   <% end %>
 </main>

@@ -1,5 +1,5 @@
 <% content_for :title, "профиль — Вектор" %>
-<%= render "shared/account_header" %>
+<%= render "shared/site_header", header_class: "account-header" %>
 <main class="account-main profile-page">
   <% if flash[:profile_notice].present? %><p role="status"><%= flash[:profile_notice] %></p><% end %>
   <header class="profile-heading">

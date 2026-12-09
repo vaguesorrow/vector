@@ -1,8 +1,12 @@
 <%= render "shared/form_errors", record: post %>
-<%= form_with model: post do |form| %>
-  <%= form.label :body, "текст поста" %>
-  <%= form.text_area :body, required: true %>
-  <%= form.label :tag_list, "темы" %>
-  <%= render "shared/topic_choices", form: form %>
-  <%= form.submit label %>
+<%= form_with model: post, class: "auth-form community-post-form" do |form| %>
+  <div class="auth-field">
+    <%= form.label :body, "текст поста" %>
+    <%= form.text_area :body, rows: 5, required: true %>
+  </div>
+  <div class="auth-field">
+    <%= form.label :tag_list, "темы" %>
+    <%= render "shared/topic_choices", form: form %>
+  </div>
+  <%= render "shared/button", label: label %>
 <% end %>

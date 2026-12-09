@@ -1,0 +1,20 @@
+<% links = capture do %>
+  <% site_navigation_items.each do |label, url, active| %>
+    <%= render "shared/button", label: label, url: url, variant: :text,
+      options: { aria: { current: ("page" if active) } } %>
+  <% end %>
+<% end %>
+<header class="<%= class_names("site-header", local_assigns[:header_class]) %>">
+  <%= link_to root_path, class: "site-header__logo", aria: { label: "Вектор — на главную" } do %>
+    <%= image_tag "vector-mark.svg", alt: "Вектор" %>
+  <% end %>
+  <nav class="site-header__nav site-header__nav--desktop" aria-label="основная навигация">
+    <%= links %>
+  </nav>
+  <details class="site-header__menu">
+    <summary>меню <%= image_tag "vector-arrow.svg", alt: "" %></summary>
+    <nav aria-label="мобильная навигация">
+      <%= links %>
+    </nav>
+  </details>
+</header>

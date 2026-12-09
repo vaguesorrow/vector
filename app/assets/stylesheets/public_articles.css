@@ -157,6 +157,11 @@
 
 .article-page__body a[data-long-url] { overflow-wrap: anywhere; }
 
+.article-page__body img {
+  max-width: 100%;
+  height: auto;
+}
+
 .article-page__body pre {
   max-width: 100%;
   overflow-x: auto;

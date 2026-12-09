@@ -27,7 +27,9 @@
   </head>
 
   <% auth_page = devise_controller? && %w[sessions registrations].include?(controller_name) && %w[new create].include?(action_name) %>
-  <% account_page = %w[profiles admission_routes].include?(controller_path) %>
+  <% layout_header = %w[posts saves catalog post_comments devise/passwords].include?(controller_path) ||
+    (devise_controller? && controller_name == "registrations" && !auth_page) %>
+  <% account_page = layout_header || %w[profiles admission_routes].include?(controller_path) %>
   <% page_class = if auth_page
     "public-page public-page--auth"
   elsif account_page
@@ -39,6 +41,9 @@
   end %>
   <body class="<%= page_class %>">
     <div class="site-content">
+      <% if layout_header %>
+        <%= render "shared/site_header", header_class: "account-header" %>
+      <% end %>
       <%= yield %>
     </div>
     <%= render "shared/footer" if %w[pages articles].include?(controller_path) || auth_page || account_page %>
