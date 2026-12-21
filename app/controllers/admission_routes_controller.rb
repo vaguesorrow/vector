@@ -42,14 +42,7 @@ class AdmissionRoutesController < ApplicationController
   end
 
   def show
-    @option = @route.admission_option
-    @steps = @option.admission_steps.includes(:admission_checklist_items).to_a
-    @step = if params[:step_id].present?
-      @steps.find { |step| step.id.to_s == params[:step_id] } || raise(ActiveRecord::RecordNotFound)
-    else
-      @steps.first
-    end
-    @completed_item_ids = @route.admission_checklist_completions.pluck(:admission_checklist_item_id).to_set
+    load_details(params[:step_id])
   end
 
   def update_checklist
@@ -64,10 +57,30 @@ class AdmissionRoutesController < ApplicationController
       return head :unprocessable_content
     end
 
-    redirect_to admission_route_path(@route, step_id: step.id), status: :see_other
+    respond_to do |format|
+      format.turbo_stream do
+        load_details(step.id.to_s)
+        render turbo_stream: turbo_stream.replace(helpers.admission_route_details_id(@route, @step),
+          partial: "admission_routes/details", method: :morph)
+      end
+      format.html do
+        redirect_to admission_route_path(@route, step_id: step.id, anchor: helpers.dom_id(item)), status: :see_other
+      end
+    end
   end
 
   private
+
+  def load_details(step_id)
+    @option = @route.admission_option
+    @steps = @option.admission_steps.includes(:admission_checklist_items).to_a
+    @step = if step_id.present?
+      @steps.find { |step| step.id.to_s == step_id } || raise(ActiveRecord::RecordNotFound)
+    else
+      @steps.first
+    end
+    @completed_item_ids = @route.admission_checklist_completions.pluck(:admission_checklist_item_id).to_set
+  end
 
   def route_choices(scope)
     options = scope.includes(:admission_method, program: :university).order(:admission_year, :id).to_a

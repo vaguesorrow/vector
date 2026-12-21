@@ -32,9 +32,10 @@
         </section>
       </div>
 
-      <div class="home-art" aria-hidden="true">
-        <%= image_tag "student card.svg", alt: "", class: "home-art__student", width: 489, height: 489, fetchpriority: "high" %>
-        <%= image_tag "migration-card.png", alt: "", class: "home-art__migration", width: 266, height: 428 %>
+      <div class="home-art" aria-hidden="true" data-controller="mascot">
+        <%= image_tag "vec.svg", alt: "", class: "home-art__figure", width: 565, height: 540, fetchpriority: "high" %>
+        <%= image_tag "eye.svg", alt: "", class: "home-art__pupil home-art__pupil--left", data: { mascot_target: "pupil" } %>
+        <%= image_tag "eye.svg", alt: "", class: "home-art__pupil home-art__pupil--right", data: { mascot_target: "pupil" } %>
       </div>
     </div>
   </main>

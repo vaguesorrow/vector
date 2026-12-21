@@ -1,0 +1,63 @@
+<div id="<%= admission_route_details_id(@route, @step) %>" class="admission-route__details">
+  <section aria-labelledby="admission-steps-heading">
+    <h2 id="admission-steps-heading">этапы поступления</h2>
+    <%= render "shared/admission_progress", steps: @steps, completed_item_ids: @completed_item_ids %>
+    <% if @steps.any? %>
+      <ol class="admission-scale">
+        <% @steps.each_with_index do |step, index| %>
+          <li>
+            <%= link_to admission_route_path(@route, step_id: step.id),
+              class: class_names("admission-scale__link", "admission-scale__link--done" => completed_admission_step?(step, @completed_item_ids)),
+              aria: { current: ("step" if step == @step) } do %>
+              <span class="admission-scale__number"><%= index + 1 %></span>
+              <span><%= step.name %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+      <div class="admission-table-scroll" role="region" aria-label="сроки и статус этапов" tabindex="0">
+        <table class="admission-table">
+          <thead><tr><th scope="col">этап</th><th scope="col">открытие</th><th scope="col">срок</th><th scope="col">статус</th></tr></thead>
+          <tbody>
+            <% @steps.each do |step| %>
+              <tr>
+                <th scope="row"><%= link_to step.name, admission_route_path(@route, step_id: step.id) %></th>
+                <% [ step.opens_on, step.due_on ].each do |date| %>
+                  <td><%= date ? tag.time(date.strftime("%d.%m.%Y"), datetime: date.iso8601) : "—" %></td>
+                <% end %>
+                <td><%= completed_admission_step?(step, @completed_item_ids) ? "готово" : "в работе" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </section>
+
+  <% if @step %>
+    <section class="admission-step" aria-labelledby="admission-step-heading">
+      <h2 id="admission-step-heading"><%= @step.name %></h2>
+      <p class="admission-step__dates">
+        <% if @step.due_on %>
+          до <time datetime="<%= @step.due_on.iso8601 %>"><%= @step.due_on.strftime("%d.%m.%Y") %></time>
+        <% else %>
+          срок пока не указан
+        <% end %>
+        <% if @step.opens_on %>
+          <br>открытие <time datetime="<%= @step.opens_on.iso8601 %>"><%= @step.opens_on.strftime("%d.%m.%Y") %></time>
+        <% end %>
+      </p>
+      <p class="admission-step__instruction"><%= @step.instruction %></p>
+      <% if (source = http_source_url(@step.source_url)) %>
+        <p><%= link_to "источник", source %></p>
+      <% end %>
+
+      <% if @step.admission_checklist_items.any? %>
+        <h3>что нужно сделать</h3>
+        <%= render "shared/admission_checklist", route: @route, step: @step, completed_item_ids: @completed_item_ids %>
+      <% end %>
+    </section>
+  <% else %>
+    <p>для этого маршрута пока нет этапов.</p>
+  <% end %>
+</div>

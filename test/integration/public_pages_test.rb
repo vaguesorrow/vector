@@ -17,7 +17,10 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
     assert_select "h1", "я(мы) команда вектор"
     assert_public_navigation
     assert_select ".about-step", count: 3
-    assert_select "a.about-button--start[href=?]", root_path
+    assert_select "a[href=?]", root_path(anchor: "home-subscribe"), text: "запросить приглашение"
+    assert_select "a[href=?]", new_admission_route_path, text: "собери маршрут"
+    assert_select "button[type=button][disabled]", text: "почитай отзывы"
+    assert_select "button[type=button][disabled]", text: "найди друзей в чате"
     assert_select "a.about-button--apply[href=?]", "https://t.me/vaguesorrow", text: /подать заявку/i
     get admin_root_path
     assert_redirected_to new_user_session_path
@@ -65,7 +68,7 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
     editor.posts.sole.update!(tag_list: [ post_topic.name ])
     get articles_path, params: { tag: topic.name }
     assert_equal [ article_path(latest) ], css_select(".home-material-card a").map { |link| link["href"] }
-    assert_select ".article-topics a[aria-current=page]", topic.name
+    assert_select ".article-topics a[aria-current=page]", topic.name.downcase
     assert_select ".article-topics a", text: post_topic.name, count: 0
 
     get article_path(latest)
@@ -84,19 +87,22 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
   test "admin sees the administration link on the public home page" do
     admin = User.create!(email: "public-admin@example.test", password: "password123", display_name: "Admin", role: "admin")
     sign_in admin
-    get root_path
-    assert_response :success
+    [ root_path, index_path ].each do |path|
+      get path
+      assert_redirected_to about_path
+    end
+    follow_redirect!
     assert_select "a[href=?]", admin_root_path, text: "администрирование"
+    assert_select "a[href=?]", new_admission_route_path, text: "создать маршрут поступления"
     get admin_root_path
     assert_response :success
   end
 
   test "the desktop and mobile menus show the same ordered links throughout the site" do
     guest_menu = [
-      [ "главная", root_path ], [ "о проекте", about_path ], [ "статьи", new_user_session_path ],
-      [ "посты", posts_path ], [ "войти", new_user_session_path ]
+      [ "о нас", about_path ], [ "войти", new_user_session_path ]
     ]
-    [ root_path, about_path, posts_path, new_user_session_path, new_user_password_path ].each do |path|
+    [ root_path, about_path, new_user_session_path, new_user_password_path ].each do |path|
       get path
       assert_response :success
       assert_site_menu guest_menu
@@ -107,11 +113,11 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
       article = user.articles.create!(title: "Статья", body: "Текст", published: true, published_at: Time.current)
       sign_in user
       menu = [
-        [ "главная", root_path ], [ "о проекте", about_path ], [ "статьи", articles_path ],
-        [ "посты", posts_path ], [ "мой профиль", profile_path ]
+        [ "о нас", about_path ], [ "статьи", articles_path ]
       ]
       menu << [ "администрирование", admin_root_path ] if role == :admin
-      [ root_path, about_path, article_path(article), catalog_path, posts_path, saves_path, profile_path,
+      menu << [ "профиль", profile_path ]
+      [ about_path, article_path(article), saves_path, profile_path,
         edit_profile_path, new_admission_route_path ].each do |path|
         get path
         assert_response :success
@@ -132,11 +138,12 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def assert_public_navigation(article_destination = new_user_session_path)
-    assert_select "header.site-header a.site-header__logo[href=?]", root_path
-    [ ".site-header__nav--desktop", ".site-header__menu nav" ].each do |nav|
-      assert_select "#{nav} a[href=?]", article_destination, text: "статьи"
-      assert_select "#{nav} a[href=?]", about_path, text: "о проекте"
+  def assert_public_navigation(article_destination = nil)
+    assert_select "header.site-header a.site-header__logo[href=?]", article_destination ? about_path : root_path
+    [ ".site-header__nav--desktop", ".site-header__menu nav", ".vector-footer nav" ].each do |nav|
+      assert_select "#{nav} a", text: "статьи", count: article_destination ? 1 : 0
+      assert_select "#{nav} a[href=?]", about_path, text: "о нас"
     end
+    assert_select ".vector-footer a[href=?]", "https://t.me/vector_alma", text: "присоединяйся в телеграм"
   end
 end

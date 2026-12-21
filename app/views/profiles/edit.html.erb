@@ -1,13 +1,14 @@
+<% profile = @profile || current_user.profile %>
 <% content_for :title, "настройки профиля — Вектор" %>
 <%= render "shared/site_header", header_class: "account-header" %>
 <main class="account-main profile-form">
   <%= render "shared/back_link", label: "к профилю", url: profile_path, class_name: "vector-button vector-button--text" %>
   <h1>настройки профиля</h1>
   <% if alert.present? %><p role="alert" class="auth-message"><%= alert %></p><% end %>
-  <%= render "shared/form_errors", record: @profile %>
-  <%= form_with model: @profile, url: profile_path, method: :patch, class: "auth-form" do |form| %>
+  <%= render "shared/form_errors", record: profile %>
+  <%= form_with model: profile, url: profile_path, method: :patch, class: "auth-form" do |form| %>
     <div class="auth-field">
-      <%= form.label :display_name, "имя" %>
+      <%= form.label :display_name, "имя и фамилия" %>
       <%= form.text_field :display_name, required: true, autocomplete: "name" %>
     </div>
     <div class="auth-field">
@@ -26,6 +27,11 @@
       <%= render "shared/button", label: "сохранить" %>
     </div>
   <% end %>
+  <% if notice.present? %><p role="status" class="auth-message"><%= notice %></p><% end %>
+  <div class="profile-credentials">
+    <%= render "profiles/credentials", section: :email %>
+    <%= render "profiles/credentials", section: :password %>
+  </div>
   <%= button_to "выйти", destroy_user_session_path, method: :delete, class: "account-button", form: { class: "profile-logout" } %>
   <%= button_to "удалить аккаунт", user_registration_path, method: :delete, class: "account-button",
     form: { class: "profile-logout", data: { turbo_confirm: "удалить аккаунт?" } } %>

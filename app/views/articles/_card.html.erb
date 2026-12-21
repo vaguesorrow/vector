@@ -2,10 +2,16 @@
   <%= link_to article_path(article), class: "home-material-card__link" do %>
     <% if (cover = http_source_url(article.cover_url)) %>
       <%= image_tag cover, alt: "", loading: "lazy", referrerpolicy: "no-referrer", class: "home-material-card__cover" %>
+    <% else %>
+      <div class="home-material-card__cover home-material-card__cover--empty" aria-hidden="true"></div>
     <% end %>
     <div class="home-material-card__copy">
       <%= content_tag local_assigns.fetch(:heading_tag, :h3), article.title %>
       <p><%= article_announcement(article) %></p>
+      <small class="article-meta">
+        <time datetime="<%= article.published_at.iso8601 %>"><%= article.published_at.strftime("%d.%m.%Y") %></time>
+        <% if article.tags.any? %> · <%= article.tags.map(&:name).join(", ") %><% end %>
+      </small>
     </div>
   <% end %>
 </article>

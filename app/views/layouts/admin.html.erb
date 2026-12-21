@@ -11,7 +11,7 @@
   <body class="admin">
     <header class="admin-header">
       <%= link_to(current_user.admin? ? admin_root_path : admin_tags_path, class: "admin-header__brand", aria: { label: "Вектор — управление контентом" }) do %>
-        <%= image_tag "vector-mark.svg", alt: "Вектор" %>
+        <%= image_tag "logo-yellow.svg", alt: "Вектор" %>
       <% end %>
       <span class="admin-header__title">администрирование</span>
       <div class="admin-header__account">

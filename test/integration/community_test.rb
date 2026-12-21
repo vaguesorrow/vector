@@ -1,48 +1,52 @@
 require "test_helper"
 
 class CommunityTest < ActionDispatch::IntegrationTest
-  test "users interact with a post and moderators preserve hidden content and decisions" do
-    author, author_session = user_session("post-author")
+  test "public post paths cannot read or change legacy records" do
+    author, session = user_session("legacy-author")
+    post = author.posts.create!(body: "Публичный пост")
+    comment = author.post_comments.create!(post: post, body: "Мой комментарий")
+    like = author.post_likes.create!(post: post)
+    save = author.saves.create!(saveable: post)
+    path = "/posts/#{post.id}"
+
+    [ path, "#{path}/edit", "#{path}/comments/#{comment.id}/edit" ].each do |url|
+      session.get url
+      session.assert_response :not_found
+    end
+    assert_no_difference [ "Post.count", "PostComment.count", "PostLike.count", "PostReport.count", "Save.count" ] do
+      [ "/posts", "#{path}/comments", "#{path}/like", "#{path}/reports" ].each do |url|
+        session.post url, params: { post: { body: "Новый пост" }, post_comment: { body: "Новый комментарий" } }
+        session.assert_response :not_found
+      end
+      [ path, "#{path}/comments/#{comment.id}" ].each do |url|
+        session.patch url, params: { post: { body: "Чужая правка" }, post_comment: { body: "Чужая правка" } }
+        session.assert_response :not_found
+        session.delete url
+        session.assert_response :not_found
+      end
+      session.delete "#{path}/like"
+      session.assert_response :not_found
+      session.post saves_path, params: { save: { saveable_type: "Post", saveable_id: post.id } }
+      session.assert_response :unprocessable_content
+      session.delete save_path(save)
+      session.assert_response :not_found
+    end
+    assert_equal "Публичный пост", post.reload.body
+    assert post.visible?
+    assert_equal "Мой комментарий", comment.reload.body
+    assert comment.visible?
+    assert PostLike.exists?(like.id)
+    session.get saves_path
+    session.assert_select "article", count: 0
+  end
+
+  test "administrators can moderate comments on existing reports" do
+    author, = user_session("post-author")
     reader, reader_session = user_session("post-reader", role: :editor)
     moderator, admin_session = user_session("post-admin", role: :admin)
-
-    author_session.get posts_path
-    author_session.assert_response :success
-    author_session.post posts_path, params: { post: { body: "Публичный пост", user_id: reader.id, visibility: "hidden" } }
-    author_session.assert_response :see_other
-    post = author.posts.sole
-    assert post.visible?
-    reader_session.get post_path(post)
-    reader_session.assert_response :success
-
-    reader_session.patch post_path(post), params: { post: { body: "Чужая правка" } }
-    reader_session.assert_response :not_found
-    reader_session.delete post_path(post)
-    reader_session.assert_response :not_found
-    2.times do
-      reader_session.post post_like_path(post)
-      reader_session.assert_response :see_other
-      reader_session.post saves_path, params: { save: { saveable_type: "Post", saveable_id: post.id } }
-      reader_session.assert_response :see_other
-      reader_session.post post_reports_path(post), params: { post_report: { reason: "Спам" } }
-      reader_session.assert_response :see_other
-    end
-    assert reader.post_likes.sole
-    assert reader.saves.sole
-    report = reader.post_reports.open.sole
-    assert post.reload.visible?
-
-    reader_session.post post_comments_path(post), params: { post_comment: { body: "Мой комментарий", user_id: author.id } }
-    reader_session.assert_response :see_other
-    comment = reader.post_comments.sole
-    author_session.delete post_comment_path(post, comment)
-    author_session.assert_response :not_found
-    reader_session.patch post_comment_path(post, comment), params: { post_comment: { body: "Правка комментария" } }
-    reader_session.assert_response :see_other
-
-    reader_session.get saves_path
-    reader_session.assert_response :success
-    reader_session.assert_select "a", "Публичный пост"
+    post = author.posts.create!(body: "Публичный пост")
+    report = reader.post_reports.create!(post: post, reason: "Спам")
+    comment = reader.post_comments.create!(post: post, body: "Комментарий")
 
     reader_session.patch hide_post_admin_post_report_path(report), params: { moderation_reason: "Причина" }
     reader_session.assert_response :forbidden
@@ -55,14 +59,6 @@ class CommunityTest < ActionDispatch::IntegrationTest
     admin_session.assert_response :success
     admin_session.get admin_post_report_path(report)
     admin_session.assert_response :success
-    admin_session.patch close_admin_post_report_path(report)
-    admin_session.assert_response :see_other
-    assert report.reload.closed?
-    assert post.reload.visible?
-    reader_session.post post_reports_path(post), params: { post_report: { reason: "Повторная жалоба" } }
-    reader_session.assert_response :see_other
-    report = reader.post_reports.open.sole
-
     admin_session.patch hide_comment_admin_post_report_path(report, comment_id: comment.id),
       params: { moderation_reason: "Нарушение в комментарии" }
     admin_session.assert_response :see_other
@@ -71,25 +67,6 @@ class CommunityTest < ActionDispatch::IntegrationTest
     assert_equal comment, report.moderation_actions.sole.post_comment
     assert_equal moderator, report.reload.moderator
     assert report.closed?
-    assert report.reviewed_at
-
-    reader_session.get post_path(post)
-    reader_session.assert_response :success
-    reader_session.assert_select "##{ActionView::RecordIdentifier.dom_id(comment)}", count: 0
-
-    admin_session.patch hide_post_admin_post_report_path(report), params: { moderation_reason: "Нарушение в посте" }
-    admin_session.assert_response :see_other
-    assert post.reload.hidden?
-    assert_equal "Нарушение в посте", post.moderation_reason
-    assert_equal post, reader.saves.sole.saveable
-    admin_session.get admin_post_report_path(report)
-    admin_session.assert_select "p", text: /Нарушение в посте/
-    reader_session.get posts_path
-    reader_session.assert_select "article", count: 0
-    reader_session.get saves_path
-    reader_session.assert_select "article", count: 0
-    reader_session.get post_path(post)
-    reader_session.assert_response :not_found
   end
 
   test "closing a report and later hiding its post record different moderators" do
@@ -134,87 +111,43 @@ class CommunityTest < ActionDispatch::IntegrationTest
     assert author.blocked_at
     assert author.editor?
 
-    {
-      posts_path => { post: { body: "Новый пост" } },
-      post_comments_path(post) => { post_comment: { body: "Новый комментарий" } },
-      post_like_path(post) => {},
-      post_reports_path(post) => { post_report: { reason: "Новая жалоба" } }
-    }.each do |path, params|
-      session.post path, params: params
-      session.assert_response :forbidden
-    end
-    session.get post_path(post)
+    assert post.reload.visible?
+    session.get profile_path
     session.assert_response :success
-
+    session.assert_select "h1", author.display_name
     admin.delete admin_user_block_path(author)
     admin.assert_response :see_other
     assert_not author.reload.blocked?
     assert author.editor?
-    session.post posts_path, params: { post: { body: "После разблокировки" } }
-    session.assert_response :see_other
   end
 
-  test "owners edit and remove their content and can undo saves and likes" do
-    user, session = user_session("content-owner")
-    post = user.posts.create!(body: "Мой пост")
-    comment = user.post_comments.create!(post: post, body: "Мой комментарий")
-    like = user.post_likes.create!(post: post)
-    article = user.articles.create!(title: "Публичная статья", body: "Текст",
-      published: true, published_at: Time.current)
-    session.post saves_path, params: { save: { saveable_type: "Article", saveable_id: article.id } }
-    session.assert_response :see_other
-    saved_article = user.saves.sole
-    session.get saves_path
-    session.assert_select "h2", "Публичная статья"
+  test "article saves return to their article or the saved list and exclude drafts" do
+    user, session = user_session("save-actions")
+    article = user.articles.create!(title: "Статья", body: "Текст", published: true, published_at: Time.current)
+    path = article_path(article)
+    session.get path
+    session.assert_select "form[action=?] input[name=return_to_article][value='1']", saves_path
+    session.post saves_path, params: { save: { saveable_type: "Article", saveable_id: article.id }, return_to_article: "1" }
+    session.assert_redirected_to path
+    save = user.saves.sole
+    session.get path
+    session.assert_select "form[action=?] input[name=return_to_article][value='1']", save_path(save)
+    session.delete save_path(save), params: { return_to_article: "1" }
+    session.assert_redirected_to path
 
+    save = user.saves.create!(saveable: article)
+    session.delete save_path(save)
+    session.assert_redirected_to saves_path
+
+    save = user.saves.create!(saveable: article)
     article.update!(published: false)
     session.get saves_path
     session.assert_select "article", count: 0
-    session.delete save_path(saved_article)
-    session.assert_response :see_other
-    assert_empty user.saves
-
-    session.delete post_like_path(post)
-    session.assert_response :see_other
-    assert_not PostLike.exists?(like.id)
-    session.patch post_path(post), params: { post: { body: "Исправленный пост" } }
-    session.assert_response :see_other
-    assert_equal "Исправленный пост", post.reload.body
-    session.delete post_comment_path(post, comment)
-    session.assert_response :see_other
-    assert comment.reload.removed?
-    session.delete post_path(post)
-    session.assert_response :see_other
-    assert post.reload.removed?
-  end
-
-  test "article and post save buttons return to their material and list removal stays on the list" do
-    user, session = user_session("save-actions")
-    article = user.articles.create!(title: "Статья", body: "Текст", published: true, published_at: Time.current)
-    post = user.posts.create!(body: "Пост")
-
-    [ [ article, article_path(article) ], [ post, post_path(post) ] ].each do |material, path|
-      session.get path
-      session.assert_select "form[action=?] input[name=return_to_material][value='1']", saves_path
-      session.post saves_path, params: {
-        save: { saveable_type: material.class.name, saveable_id: material.id }, return_to_material: "1"
-      }
-      session.assert_redirected_to path
-      save = user.saves.find_by!(saveable: material)
-      session.get path
-      session.assert_select "form[action=?] input[name=return_to_material][value='1']", save_path(save)
-      session.delete save_path(save), params: { return_to_material: "1" }
-      session.assert_redirected_to path
-    end
-
-    session.post post_like_path(post)
-    session.assert_redirected_to post_path(post)
-    session.delete post_like_path(post)
-    session.assert_redirected_to post_path(post)
-
-    save = user.saves.create!(saveable: post)
     session.delete save_path(save)
-    session.assert_redirected_to saves_path
+    session.assert_response :not_found
+    session.post saves_path, params: { save: { saveable_type: "Article", saveable_id: article.id } }
+    session.assert_response :not_found
+    assert_equal save, user.saves.sole
   end
 
   private

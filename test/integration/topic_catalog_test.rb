@@ -3,7 +3,7 @@ require "test_helper"
 class TopicCatalogTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
-  test "one editorial topic filters published articles and visible posts" do
+  test "the legacy catalogs redirect to article topics without showing posts" do
     editor = User.create!(email: "topics-editor@example.test", display_name: "Editor", role: :editor, password: "password123")
     admin = User.create!(email: "topics-admin@example.test", display_name: "Admin", role: :admin, password: "password123")
     reader = User.create!(email: "topics-reader@example.test", display_name: "Reader", password: "password123")
@@ -26,31 +26,18 @@ class TopicCatalogTest < ActionDispatch::IntegrationTest
     sign_out admin
 
     sign_in reader
-    get posts_path
-    assert_select "select[name='post[tag_list][]'] option", text: topic
-    assert_no_difference [ "Post.count", "ActsAsTaggableOn::Tag.count" ] do
-      post posts_path, params: { post: { body: "Запрещённая тема", tag_list: [ "Новая тема" ] } }
-      assert_response :unprocessable_content
-    end
-    post posts_path, params: { post: { body: "Вопрос о приёме", tag_list: [ "", topic ] } }
-    assert_response :see_other
-    discussion = reader.posts.sole
+    discussion = reader.posts.create!(body: "Вопрос о приёме", tag_list: [ topic ])
     assert_equal article.tags.sole.id, discussion.tags.sole.id
     Article.create!(title: "Черновик", user: admin, body: "Текст", tag_list: [ topic ])
-    Post.create!(body: "Скрытый пост", user: reader, tag_list: [ topic ], visibility: :hidden, moderation_reason: "Причина")
-    Post.create!(body: "Пост без темы", user: reader)
 
-    get catalog_path, params: { tag: topic }
-    assert_response :success
-    assert_select "article", count: 2
-    assert_select "article h3", "Приём документов"
-    assert_select "article h3", "Вопрос о приёме"
-    get posts_path, params: { tag: topic }
-    assert_select "article", count: 1
-
-    patch post_path(discussion), params: { post: { tag_list: [ "" ] } }
-    assert_response :see_other
-    assert_empty discussion.reload.tag_list
+    [ catalog_path, "/posts" ].each do |path|
+      get path, params: { tag: topic }
+      assert_redirected_to articles_path(tag: topic)
+      follow_redirect!
+      assert_select "article", count: 1
+      assert_select "article a[href=?] h2", article_path(article), article.title
+      assert_not_includes response.body, discussion.body
+    end
   end
 
   test "admin renames a topic in place and updates or clears the topics of an existing article" do
@@ -78,9 +65,9 @@ class TopicCatalogTest < ActionDispatch::IntegrationTest
     assert_equal [ tag.id ], article.reload.tag_ids
     assert_equal [ tag.id ], post.reload.tag_ids
 
-    get catalog_path, params: { tag: renamed }
-    assert_select "article h3 a[href=?]", article_path(article), article.title
-    assert_select "article h3", post.body
+    get articles_path, params: { tag: renamed }
+    assert_select "article a[href=?] h2", article_path(article), article.title
+    assert_not_includes response.body, post.body
     get edit_admin_article_path(article)
     assert_select "input[type=hidden][name='article[tag_list][]'][value='']"
     assert_select "input[type=checkbox][name='article[tag_list][]'][value=?][checked]", renamed
@@ -90,9 +77,9 @@ class TopicCatalogTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "input[type=checkbox][name='article[tag_list][]'][value=?][checked]", other.name
     assert_equal [ other.name ], article.reload.tag_list
-    get catalog_path, params: { tag: renamed }
-    assert_select "article h3", text: article.title, count: 0
-    assert_select "article h3", post.body
+    get articles_path, params: { tag: renamed }
+    assert_select "article h2", text: article.title, count: 0
+    assert_not_includes response.body, post.body
 
     patch admin_article_path(article), params: { article: { tag_list: [ "" ] } }
     assert_redirected_to edit_admin_article_path(article)

@@ -46,6 +46,33 @@ class ArticleEditorSystemTest < ApplicationSystemTestCase
     assert_includes body, '<img src="/icon.svg">'
   end
 
+  test "public articles use the same reading layout for Markdown and editorial HTML" do
+    topic = ActsAsTaggableOn::Tag.create!(name: "Документы")
+    related = @admin.articles.create!(title: "Похожая статья", body: "<p>Советы</p>", body_format: "html",
+      published: true, published_at: 1.day.ago, tag_list: [ topic.name ])
+    article = @admin.articles.create!(title: "Подача документов", body: "## Список\n\n- Паспорт\n- Заявление\n\n> Совет",
+      published: true, published_at: Time.current, tag_list: [ topic.name ])
+    article.comments.create!(user: @admin, body: "Комментарий автора")
+
+    visit article_path(article)
+
+    assert_selector ".article-page__body h2", text: "Список"
+    assert_selector ".article-page__body ul li", count: 2
+    assert_selector ".article-page__body blockquote", text: "Совет"
+    within "nav[aria-label='разделы статьи']" do
+      assert_link "Список", href: "#article-section-1"
+    end
+    assert_selector ".article-comment", text: "Комментарий автора"
+    within "section[aria-labelledby=article-related]" do
+      assert_link href: article_path(related)
+      assert_no_link href: article_path(article)
+    end
+
+    visit article_path(related)
+    assert_selector ".article-page__body p", text: "Советы"
+    assert_no_selector "nav[aria-label='разделы статьи']"
+  end
+
   private
 
   def edit_in_quill(script)

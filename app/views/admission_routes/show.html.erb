@@ -9,51 +9,5 @@
     <% if @option.archived_at? %><span class="admission-archive">в архиве</span><% end %>
   </header>
 
-  <div class="admission-route__columns">
-    <section aria-labelledby="admission-steps-heading">
-      <h2 id="admission-steps-heading">этапы поступления</h2>
-      <%= render "shared/admission_progress", steps: @steps, completed_item_ids: @completed_item_ids %>
-      <% if @steps.any? %>
-        <ol class="admission-steps">
-          <% @steps.each do |step| %>
-            <li>
-              <%= link_to admission_route_path(@route, step_id: step.id), aria: { current: ("step" if step == @step) } do %>
-                <span><%= step.name %></span>
-                <% if completed_admission_step?(step, @completed_item_ids) %>
-                  <small>готово</small>
-                <% end %>
-              <% end %>
-            </li>
-          <% end %>
-        </ol>
-      <% end %>
-    </section>
-
-    <% if @step %>
-      <section class="admission-step" aria-labelledby="admission-step-heading">
-        <h2 id="admission-step-heading"><%= @step.name %></h2>
-        <p class="admission-step__dates">
-          <% if @step.due_on %>
-            до <time datetime="<%= @step.due_on.iso8601 %>"><%= @step.due_on.strftime("%d.%m.%Y") %></time>
-          <% else %>
-            срок пока не указан
-          <% end %>
-          <% if @step.opens_on %>
-            <br>открытие <time datetime="<%= @step.opens_on.iso8601 %>"><%= @step.opens_on.strftime("%d.%m.%Y") %></time>
-          <% end %>
-        </p>
-        <p class="admission-step__instruction"><%= @step.instruction %></p>
-        <% if (source = http_source_url(@step.source_url)) %>
-          <p><%= link_to "источник", source %></p>
-        <% end %>
-
-        <% if @step.admission_checklist_items.any? %>
-          <h3>что нужно сделать</h3>
-          <%= render "shared/admission_checklist", route: @route, step: @step, completed_item_ids: @completed_item_ids %>
-        <% end %>
-      </section>
-    <% else %>
-      <p>для этого маршрута пока нет этапов.</p>
-    <% end %>
-  </div>
+  <%= render "details" %>
 </main>

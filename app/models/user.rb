@@ -2,6 +2,7 @@ class User < ApplicationRecord
   has_one :profile, dependent: :destroy
   has_many :articles, dependent: :restrict_with_error
   has_many :comments, dependent: :destroy
+  has_many :comment_reactions, dependent: :destroy
   has_many :article_likes, dependent: :destroy
   has_many :liked_articles, through: :article_likes, source: :article
   has_many :legacy_category_subscriptions, dependent: :restrict_with_error, foreign_key: :user_id

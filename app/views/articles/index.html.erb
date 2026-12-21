@@ -8,7 +8,7 @@
         options: { aria: { current: ("page" unless @active_topic) } } %>
       <% @topics.each do |topic| %>
         <% selected = @active_topic == topic.name %>
-        <%= render "shared/button", label: topic.name, url: articles_path(tag: topic.name), variant: selected ? :primary : :secondary,
+        <%= render "shared/button", label: topic.name.downcase, url: articles_path(tag: topic.name), variant: selected ? :primary : :secondary,
           options: { aria: { current: ("page" if selected) } } %>
       <% end %>
     </nav>

@@ -1,0 +1,24 @@
+<div class="article-comment" id="<%= dom_id(comment) %>">
+  <header class="article-comment__author">
+    <% if (avatar = http_source_url(comment.user.profile&.avatar_url)) %>
+      <%= image_tag avatar, alt: "", class: "article-comment__avatar", loading: "lazy", referrerpolicy: "no-referrer" %>
+    <% else %>
+      <span class="article-comment__avatar article-comment__avatar--initials" aria-hidden="true">
+        <%= profile_initials(comment.user.display_name.to_s) %>
+      </span>
+    <% end %>
+    <div>
+      <h3><%= comment.user.display_name %></h3>
+      <time datetime="<%= comment.created_at.iso8601 %>"><%= comment.created_at.strftime("%d.%m.%Y") %></time>
+    </div>
+  </header>
+  <p><%= comment.body %></p>
+  <div class="article-comment__reactions" role="group" aria-label="реакции на комментарий">
+    <% { "like" => "нравится комментарий", "dislike" => "не нравится комментарий" }.each do |kind, label| %>
+      <% active = @my_reactions[comment.id] == kind %>
+      <%= render "reaction_button", path: article_comment_reaction_path(comment.article_id, comment), variant: :text,
+        method: active ? :delete : :patch, params: active ? nil : { kind: kind },
+        icon: "icon-#{kind}.svg", active: active, count: @reaction_counts.fetch([comment.id, kind], 0), label: label %>
+    <% end %>
+  </div>
+</div>

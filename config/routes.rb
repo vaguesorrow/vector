@@ -33,13 +33,15 @@ Rails.application.routes.draw do
 
   resources :subscribers, only: :create
   resources :invitation_requests, only: :create
-  resources :posts, only: %i[index show create edit update destroy] do
-    resources :comments, controller: :post_comments, only: %i[create edit update destroy]
-    resource :like, controller: :post_likes, only: %i[create destroy]
-    resources :reports, controller: :post_reports, only: :create
+  resources :articles, only: %i[index show] do
+    post :comments, action: :create_comment, on: :member
+    resource :like, controller: :article_likes, only: %i[create destroy]
+    resources :comments, only: [] do
+      resource :reaction, controller: :comment_reactions, only: %i[update destroy]
+    end
   end
-  resources :articles, only: %i[index show]
   get "catalog", to: "catalog#index"
+  get "posts", to: "catalog#index"
   resources :saves, only: %i[index create destroy]
 
   devise_for :users, controllers: { registrations: "users/registrations" }

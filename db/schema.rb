@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_000300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_000000) do
   create_table "admission_checklist_completions", force: :cascade do |t|
     t.integer "admission_route_id", null: false
     t.integer "admission_checklist_item_id", null: false
@@ -148,6 +148,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000300) do
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_club_invitation_requests_on_email", unique: true
     t.index ["token_digest"], name: "index_club_invitation_requests_on_token_digest", unique: true
+  end
+
+  create_table "comment_reactions", force: :cascade do |t|
+    t.integer "comment_id", null: false
+    t.integer "user_id", null: false
+    t.string "kind", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["comment_id", "user_id"], name: "index_comment_reactions_on_comment_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_comment_reactions_on_user_id"
+    t.check_constraint "kind IN ('like', 'dislike')", name: "valid_comment_reaction_kind"
   end
 
   create_table "comments", force: :cascade do |t|
@@ -379,6 +390,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000300) do
   add_foreign_key "articles", "users"
   add_foreign_key "category_subscriptions", "categories"
   add_foreign_key "category_subscriptions", "users"
+  add_foreign_key "comment_reactions", "comments"
+  add_foreign_key "comment_reactions", "users"
   add_foreign_key "comments", "articles"
   add_foreign_key "comments", "users"
   add_foreign_key "moderation_actions", "post_comments", on_delete: :nullify

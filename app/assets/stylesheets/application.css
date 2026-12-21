@@ -1,3 +1,8 @@
+:root {
+  --vector-ink: #151200;
+  --vector-paper: #fffffc;
+}
+
 @font-face {
   font-family: "Arial Narrow";
   src: url("arialnarrow.ttf") format("truetype");
@@ -14,26 +19,22 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "Arial Narrow";
-  src: url("arialnarrow_bold.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Arial Narrow";
-  src: url("arialnarrow_bolditalic.ttf") format("truetype");
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-
 body {
   font-family: "Arial Narrow", Arial, Helvetica, sans-serif;
+  font-synthesis: none;
+  color: var(--vector-ink);
+  background: var(--vector-paper);
 }
 
 input, button, select, textarea {
   font: inherit;
+  color: inherit;
 }
+
+:where(input:not([type=checkbox], [type=radio]), select, textarea) {
+  background-color: var(--vector-paper);
+}
+
+
+:is(h1, h2, h3, h4, h5, h6, th, b, strong) { font-weight: 400; }
+:is(b, strong) { font-style: italic; }

@@ -1,4 +1,4 @@
-<% content_for :title, "о проекте — Вектор" %>
+<% content_for :title, "о нас — Вектор" %>
 <div class="about-page">
   <%= render "shared/site_header", header_class: "about-header" %>
 
@@ -7,8 +7,11 @@
       <h1 id="about-title">я(мы) команда вектор</h1>
       <div class="about-intro__details">
         <p>Медиа-сервис для иностранных абитуриентов, поступающих в Россию. Помогаем разобраться в поступлении, документах и первых месяцах учёбы.</p>
-        <%= render "shared/button", label: "задать вектор поступления", url: root_path, icon: true,
-          options: { class: "about-button--start" } %>
+        <% if user_signed_in? %>
+          <%= render "shared/button", label: "создать маршрут поступления", url: new_admission_route_path, icon: true %>
+        <% else %>
+          <%= render "shared/button", label: "запросить приглашение", url: root_path(anchor: "home-subscribe"), icon: true %>
+        <% end %>
       </div>
     </section>
 
@@ -16,22 +19,19 @@
       <h2 id="about-journey-title">между «хочу поступить» и первой парой</h2>
       <div class="about-steps">
         <article class="about-step">
-          <h3>выбрать путь поступления</h3>
-          <p>Вступительные, олимпиады, ЕГЭ и квота. Объясняем, какие есть пути и где уточнить условия.</p>
+          <h3>Выбираешь вуз?</h3>
+          <%= image_tag "card1.svg", alt: "", width: 533, height: 533 %>
+          <%= render "shared/button", label: "почитай отзывы", icon: true, type: :button, options: { disabled: true } %>
         </article>
-        <div class="about-step-arrow" aria-hidden="true">
-          <%= image_tag "about-step-arrow.svg", alt: "", width: 75, height: 75 %>
-        </div>
         <article class="about-step">
-          <h3>подготовить документы</h3>
-          <p>Что нужно для подачи заявления, где понадобится перевод и какие вопросы задать приёмной комиссии.</p>
+          <h3>Собираешь документы?</h3>
+          <%= image_tag "card2.svg", alt: "", width: 533, height: 533 %>
+          <%= render "shared/button", label: "собери маршрут", url: new_admission_route_path, icon: true %>
         </article>
-        <div class="about-step-arrow" aria-hidden="true">
-          <%= image_tag "about-step-arrow.svg", alt: "", width: 75, height: 75 %>
-        </div>
         <article class="about-step">
-          <h3>освоиться в университете</h3>
-          <p>Общежитие, оформление документов и университетский быт. Рассказываем, что предстоит решить до начала учёбы.</p>
+          <h3>Адаптируешься в РФ?</h3>
+          <%= image_tag "card3.svg", alt: "", width: 533, height: 533 %>
+          <%= render "shared/button", label: "найди друзей в чате", icon: true, type: :button, options: { disabled: true } %>
         </article>
       </div>
       <p class="about-journey__description">Объединяем информацию из разных источников, объясняем термины и даём ссылки на официальные требования. Указываем, где условия зависят от вуза и твоей ситуации.</p>

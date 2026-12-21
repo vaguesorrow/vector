@@ -57,7 +57,7 @@ class ClubInvitationsTest < ActionDispatch::IntegrationTest
     get article_path(article)
     assert_select "button", "убрать из сохранённого"
     get saves_path
-    assert_select "a[href=?]", article_path(article), text: article.title
+    assert_select "a[href=?] h2", article_path(article), text: article.title
     delete save_path(member.saves.sole), params: { return_to_article: "1" }
     assert_redirected_to article_path(article)
     get article_path(article)

@@ -53,34 +53,22 @@
 
 .about-steps {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--vector-gap);
   margin-block: clamp(16px, calc(28 * var(--vector-type-unit)), 28px);
 }
 
-.about-step-arrow {
-  display: grid;
-  place-items: center;
-  width: clamp(42px, calc(107 * var(--vector-type-unit)), 107px);
-  align-self: center;
-  justify-self: center;
-}
-
-.about-step-arrow img {
-  display: block;
-  width: 70%;
-  height: auto;
-  transform: rotate(-135deg) scaleY(-1);
-}
-
 .about-step {
   display: grid;
-  align-content: start;
+  grid-template-rows: auto 1fr auto;
+  justify-items: start;
   gap: 12px;
   padding: clamp(16px, calc(24 * var(--vector-type-unit)), 24px);
   border: 1px solid var(--vector-ink);
   background: var(--vector-paper);
 }
+
+.about-step img:not(.vector-button__icon) { width: 100%; height: auto; }
 
 .about-journey__description,
 .about-founder__story {
@@ -107,7 +95,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .about-step-arrow img { transform: rotate(-45deg) scaleY(-1); }
   .about-intro, .about-founder { gap: 24px; }
   .about-portrait { justify-self: start; }
 }

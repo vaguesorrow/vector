@@ -16,9 +16,9 @@
       <% if @profile.bio.present? %><p class="profile-heading__bio"><%= @profile.bio %></p><% end %>
     </div>
     <div class="profile-actions profile-heading__actions">
-      <%= render "shared/button", label: "настройки", url: edit_profile_path, variant: :text, icon: true %>
-      <% if current_user.admin? %>
-        <%= render "shared/button", label: "администрирование", url: admin_root_path, variant: :text, icon: true %>
+      <%= link_to edit_profile_path, class: "vector-button vector-button--text" do %>
+        <%= image_tag "icon-settings.svg", alt: "", class: "vector-button__icon" %>
+        настройки
       <% end %>
     </div>
   </header>
@@ -52,34 +52,12 @@
       <h2 id="profile-saves-heading">сохранённое</h2>
       <%= render "shared/button", label: "посмотреть все", url: saves_path, variant: :text, icon: true %>
     </div>
-    <% if @saved_materials.any? %>
+    <% if @saved_articles.any? %>
       <div class="home-materials__grid">
-        <% @saved_materials.each do |material| %>
-          <% if material.is_a?(Article) %>
-            <%= render "articles/card", article: material %>
-          <% else %>
-            <%= render "posts/card", post: material %>
-          <% end %>
-        <% end %>
+        <%= render partial: "articles/card", collection: @saved_articles, as: :article %>
       </div>
     <% else %>
-      <p class="profile-empty">здесь появятся сохранённые статьи и посты.</p>
-    <% end %>
-  </section>
-
-  <section aria-labelledby="profile-posts-heading">
-    <div class="profile-section-heading">
-      <h2 id="profile-posts-heading">мои посты</h2>
-      <% unless current_user.blocked? %>
-        <%= render "shared/button", label: "написать пост", url: posts_path(anchor: "new-post"), icon: true %>
-      <% end %>
-    </div>
-    <% if @posts.any? %>
-      <div class="home-materials__grid">
-        <%= render partial: "posts/card", collection: @posts, as: :post %>
-      </div>
-    <% else %>
-      <p class="profile-empty profile-empty--posts">у вас пока нет опубликованных постов.</p>
+      <p class="profile-empty">здесь появятся сохранённые статьи.</p>
     <% end %>
   </section>
 </main>

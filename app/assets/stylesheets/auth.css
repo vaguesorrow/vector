@@ -98,7 +98,7 @@
 
 .auth-message[role="alert"], .auth-panel #error_explanation { border-left-width: 4px; }
 .auth-panel #error_explanation { margin: 0; }
-.auth-panel #error_explanation h2 { margin: 0 0 8px; font-size: var(--text-h2); font-weight: 700; }
+.auth-panel #error_explanation h2 { margin: 0 0 8px; font-size: var(--text-h2); font-weight: 400; }
 .auth-panel #error_explanation ul { margin: 0; padding-left: 22px; }
 .public-page--auth :is(a, button, input):focus-visible { outline: 2px solid var(--vector-ink); outline-offset: 4px; }
 

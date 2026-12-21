@@ -1,0 +1,6 @@
+<%= button_to path, method: method, params: local_assigns[:params],
+  class: "vector-button vector-button--#{local_assigns.fetch(:variant, :secondary)}",
+  aria: { label: "#{label}, #{count}", pressed: active }, title: label, disabled: current_user.blocked? && !active do %>
+  <%= image_tag icon, alt: "", class: "vector-button__icon" %>
+  <span><%= count %></span>
+<% end %>

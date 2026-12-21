@@ -9,7 +9,7 @@ class RegistrationTest < ActionDispatch::IntegrationTest
     assert_select "body.public-page--auth"
     assert_select "h1", "вход в аккаунт"
     assert_select "header.site-header a.site-header__logo[href=?]", root_path
-    assert_select ".site-header__menu a[href=?]", new_user_session_path, text: "статьи"
+    assert_select ".site-header__menu a[href=?]", new_user_session_path, text: "войти"
     assert_select "button.auth-submit[type=submit]", "войти"
     assert_select "a[href=?]", new_user_password_path, "забыли пароль?"
     assert_select "form[action='#{user_session_path}'] input[autocomplete='current-password']"

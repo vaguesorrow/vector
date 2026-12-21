@@ -1,17 +1,24 @@
 <footer class="site-footer vector-footer">
   <div class="vector-footer__inner">
-    <%= link_to root_path, aria: { label: "Вектор — на главную" } do %>
-      <%= image_tag "vector-mark.svg", alt: "Вектор" %>
+    <%= link_to site_home_path, aria: { label: "Вектор — на главную" } do %>
+      <%= image_tag "logo-black.svg", alt: "Вектор", width: 60, height: 57 %>
     <% end %>
     <nav aria-label="навигация в подвале" class="vector-footer__links">
-      <%= link_to "статьи", user_signed_in? ? articles_path : new_user_session_path %>
-      <%= link_to "о проекте", about_path %>
+      <% site_navigation_items.each do |label, url, _active| %>
+        <%= link_to label, url %>
+      <% end %>
     </nav>
+    <% if user_signed_in? %>
+      <nav aria-label="маршруты и статьи" class="vector-footer__links">
+        <%= link_to "мои маршруты", profile_path(anchor: "saved-routes") %>
+        <%= link_to "сохранённое", saves_path %>
+      </nav>
+    <% end %>
     <div class="vector-footer__links">
       <p>связаться</p>
       <%= link_to "@vaguesorrow", "https://t.me/vaguesorrow" %>
     </div>
-    <%= render "shared/button", label: "присоединиться в Telegram", url: "https://t.me/vector_alma", variant: :secondary, icon: true,
+    <%= render "shared/button", label: "присоединяйся в телеграм", url: "https://t.me/vector_alma", variant: :secondary, icon: true,
       options: { class: "vector-footer__action" } %>
     <p class="vector-footer__note">Вектор не является официальным ресурсом приёмных комиссий.</p>
     <p class="vector-footer__copyright">© Вектор, 2026</p>

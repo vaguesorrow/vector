@@ -2,20 +2,73 @@
 <%= render "shared/site_header", header_class: "article-page__header" %>
 <main class="article-page">
   <%= render "shared/back_link", label: "к статьям", url: articles_path %>
-  <article>
-    <h1><%= @article.title %></h1>
-    <% if @article.excerpt.present? %><p class="article-page__excerpt"><%= @article.excerpt %></p><% end %>
-    <% if (cover = http_source_url(@article.cover_url)) %>
-      <%= image_tag cover, alt: "", referrerpolicy: "no-referrer", class: "article-page__cover" %>
-    <% end %>
-    <% if @article.body_format == "html" %>
-      <div class="article-page__body article-text" data-controller="article-typography"><%= sanitize @article.body_for_display, tags: Article::HTML_TAGS, attributes: Article::HTML_ATTRIBUTES %></div>
-    <% else %>
-      <div class="article-page__body article-text" data-controller="article-typography">
-        <textarea data-article-typography-target="source" hidden><%= @article.body %></textarea>
-        <div data-article-typography-target="content"><%= simple_format(h(@article.body)) %></div>
+  <div class="article-page__layout" data-controller="article-typography">
+    <aside class="article-page__sidebar" aria-label="об авторе и статье">
+      <% if (avatar = http_source_url(@article.user.profile&.avatar_url)) %>
+        <%= image_tag avatar, width: 64, height: 64, alt: "", referrerpolicy: "no-referrer", class: "article-page__avatar" %>
+      <% end %>
+      <p><%= @article.user.display_name %></p>
+      <nav aria-label="разделы статьи" data-article-typography-target="outline" hidden></nav>
+      <div class="article-actions" id="article-actions" role="group" aria-label="действия со статьёй">
+        <%= render "reaction_button", path: article_like_path(@article), method: @article_liked ? :delete : :post,
+          icon: "icon-like.svg", active: @article_liked, count: @article_likes, label: "нравится статья" %>
+        <%= render "shared/save_material", article: @article, save: @save %>
       </div>
+    </aside>
+
+    <article>
+      <header class="article-page__title">
+        <h1><%= @article.title %></h1>
+        <p class="article-meta">
+          <time datetime="<%= @article.published_at.iso8601 %>"><%= @article.published_at.strftime("%d.%m.%Y") %></time>
+          <% if @article.tags.any? %> · <%= @article.tags.map(&:name).join(", ") %><% end %>
+        </p>
+      </header>
+      <% if (cover = http_source_url(@article.cover_url)) %>
+        <%= image_tag cover, alt: "", referrerpolicy: "no-referrer", class: "article-page__cover" %>
+      <% end %>
+      <% if @article.excerpt.present? %><p class="article-page__excerpt"><%= @article.excerpt %></p><% end %>
+      <% if @article.body_format == "html" %>
+        <div class="article-page__body article-text" data-article-typography-target="content"><%= sanitize @article.body_for_display, tags: Article::HTML_TAGS, attributes: Article::HTML_ATTRIBUTES %></div>
+      <% else %>
+        <div class="article-page__body article-text">
+          <textarea data-article-typography-target="source" hidden><%= @article.body_for_display %></textarea>
+          <div data-article-typography-target="content"><%= simple_format(h(@article.body_for_display)) %></div>
+        </div>
+      <% end %>
+    </article>
+  </div>
+
+  <section class="article-comments" aria-labelledby="article-comments">
+    <% unless current_user.blocked? %>
+      <%= form_with model: @comment, url: comments_article_path(@article), method: :post, class: "article-comment-form" do |form| %>
+        <%= render "shared/form_errors", record: @comment %>
+        <div class="article-comment-form__field">
+          <%= form.label :body, "комментарий к статье", class: "visually-hidden" %>
+          <%= form.text_area :body, rows: 3, required: true, placeholder: "оставь комментарий" %>
+          <%= button_tag class: "vector-button vector-button--text article-comment-form__send", type: :submit,
+            aria: { label: "отправить комментарий" }, title: "отправить комментарий" do %>
+            <%= image_tag "icon-send.svg", alt: "", class: "vector-button__icon" %>
+          <% end %>
+        </div>
+      <% end %>
     <% end %>
-  </article>
-  <%= render "shared/save_material", material: @article, save: @save %>
+    <h2 id="article-comments">комментарии (<%= @comments.size %>)</h2>
+    <% if @comments.any? %>
+      <div class="article-comments__list">
+        <%= render partial: "comment", collection: @comments %>
+      </div>
+    <% else %>
+      <p>комментариев пока нет.</p>
+    <% end %>
+  </section>
+
+  <% if @related_articles.any? %>
+    <section class="article-page__section" aria-labelledby="article-related">
+      <h2 id="article-related">похожие материалы</h2>
+      <div class="home-materials__grid">
+        <%= render partial: "articles/card", collection: @related_articles, as: :article %>
+      </div>
+    </section>
+  <% end %>
 </main>

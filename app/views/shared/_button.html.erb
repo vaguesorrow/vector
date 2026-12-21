@@ -10,5 +10,5 @@
 <% if local_assigns[:url] %>
   <%= link_to content, url, attributes %>
 <% else %>
-  <%= button_tag content, **attributes, type: :submit %>
+  <%= button_tag content, **attributes, type: local_assigns.fetch(:type, :submit) %>
 <% end %>

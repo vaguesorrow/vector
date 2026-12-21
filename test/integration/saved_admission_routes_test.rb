@@ -23,20 +23,21 @@ class SavedAdmissionRoutesTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{admission_route_path(@route)}']", count: 1
 
     get admission_route_path(@route)
-    assert_equal [ @first_step.name, @second_step.name ], css_select(".admission-steps a > span").map { |node| node.text.strip }
+    assert_equal [ @first_step.name, @second_step.name ], css_select(".admission-scale a > span:last-child").map { |node| node.text.strip }
     assert_select ".admission-step__dates time[datetime='2027-07-15']", "15.07.2027"
 
     selected = admission_route_path(@route, step_id: @second_step.id)
     get selected
     assert_select ".admission-step__dates", "срок пока не указан"
-    assert_select ".admission-steps a[aria-current='step']", @second_step.name
+    assert_select ".admission-scale a[aria-current='step'] > span:last-child", @second_step.name
     assert_select "input[type=checkbox][checked]", count: 0
 
     action = checklist_admission_route_path(@route, step_id: @second_step.id, item_id: @item.id)
+    checklist_location = "#{selected}#admission_checklist_item_#{@item.id}"
     2.times do
       patch action, params: { completed: "1" }
       assert_response :see_other
-      assert_redirected_to selected
+      assert_redirected_to checklist_location
     end
     assert_equal 1, @route.admission_checklist_completions.count
     get selected
@@ -47,7 +48,7 @@ class SavedAdmissionRoutesTest < ActionDispatch::IntegrationTest
     get selected
     assert_select ".admission-archive", "в архиве"
     patch action, params: { completed: "0" }
-    assert_redirected_to selected
+    assert_redirected_to checklist_location
     get selected
     assert_select "input[type=checkbox][checked]", count: 0
     assert_select "progress[value='0'][max='2']"

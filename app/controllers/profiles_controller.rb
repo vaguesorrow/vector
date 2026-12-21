@@ -7,8 +7,7 @@ class ProfilesController < ApplicationController
       :admission_checklist_completions,
       admission_option: [ :admission_method, { program: :university, admission_steps: :admission_checklist_items } ]
     )
-    @saved_materials = current_user.saves.publicly_visible.order(id: :desc).limit(3).preload(:saveable).map(&:saveable).compact
-    @posts = current_user.posts.visible.order(id: :desc)
+    @saved_articles = current_user.saves.visible_articles.order(id: :desc).limit(3).preload(:saveable).map(&:saveable)
   end
 
   def edit

@@ -12,14 +12,4 @@ class AdmissionOption < ApplicationRecord
   end
 
   validates :admission_year, numericality: { only_integer: true, greater_than: 0 }
-  validate :keep_saved_route_identity, on: :update
-
-  private
-
-  def keep_saved_route_identity
-    identity_fields = %w[program_id admission_method_id admission_year conditions]
-    return if (changes_to_save.keys & identity_fields).empty? || !admission_routes.exists?
-
-    errors.add(:base, "вариант уже сохранён пользователями. Для другой программы, способа, года или условий создайте новый вариант")
-  end
 end

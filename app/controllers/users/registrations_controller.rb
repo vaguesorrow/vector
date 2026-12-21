@@ -35,6 +35,10 @@ module Users
       end
     end
 
+    def edit
+      redirect_to edit_profile_path
+    end
+
     def destroy
       if resource.destroy
         Devise.sign_out_all_scopes ? sign_out : sign_out(resource_name)
@@ -43,6 +47,28 @@ module Users
         redirect_to edit_profile_path, alert: deletion_failure_message,
           status: :see_other
       end
+    end
+
+    protected
+
+    def update_resource(resource, attributes)
+      @credential_section = attributes.key?(:email) ? :email : :password
+      if @credential_section == :email
+        if attributes.key?(:password) || attributes.key?(:password_confirmation)
+          resource.errors.add(:base, "почта и пароль меняются по отдельности")
+          return false
+        end
+      else
+        resource.errors.add(:password, :blank) if attributes[:password].blank?
+        resource.errors.add(:password_confirmation, :blank) if attributes[:password_confirmation].blank?
+        return false if resource.errors.any?
+      end
+
+      super
+    end
+
+    def after_update_path_for(resource)
+      sign_in_after_change_password? ? edit_profile_path : super
     end
 
     private

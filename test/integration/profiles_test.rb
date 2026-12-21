@@ -21,16 +21,17 @@ class ProfilesTest < ActionDispatch::IntegrationTest
       assert_select "h1", user.display_name
       assert_select "a.profile-route[href=?]", admission_route_path(route)
       assert_select "section[aria-labelledby=profile-saves-heading] a[href=?]", article_path(article)
-      assert_select "section[aria-labelledby=profile-posts-heading] a[href=?]", post_path(post)
-      assert_select ".profile-heading__actions a[href=?]", admin_root_path, count: user.admin? ? 1 : 0
+      assert_select "section[aria-labelledby=profile-posts-heading]", count: 0
+      assert_not_includes response.body, post.body
+      assert_select ".profile-heading__actions a[href=?]", admin_root_path, count: 0
+      assert_select ".site-header__nav--desktop a[href=?]", admin_root_path, count: user.admin? ? 1 : 0
       assert_select "a[href=?]", edit_profile_path
-      assert_select "a[href=?]", posts_path(anchor: "new-post")
 
       get admission_route_path(route)
       assert_response :success
       get saves_path
       assert_response :success
-      assert_select "h2 a[href=?]", article_path(article)
+      assert_select "a[href=?] h2", article_path(article), article.title
       get admin_root_path
       assert_response(user.admin? ? :success : :forbidden)
       sign_out user
